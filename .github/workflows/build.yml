@@ -1,63 +1,121 @@
 name: Build Kames
-
 on:
   push:
-    tags: ['v*']
+    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: write
-
+  pages: write
+  id-token: write
 jobs:
-  build:
+  web:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: mkdir www && cp index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png www/
+      - name: Compile the styles (no Tailwind development script in the app)
+        run: python3 scripts/build-css.py www
+      - name: Keep the fonts inside the app (works offline)
+        run: python3 scripts/localize.py www
+      - run: ls -R www
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: d
+        uses: actions/deploy-pages@v4
+  apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.11.1'
-
-      - name: Prepare signing key
+          java-version: 21
+      - run: npm install
+      - run: mkdir www && cp index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png www/
+      - name: Compile the styles (no Tailwind development script in the app)
+        run: python3 scripts/build-css.py www
+      - name: Keep the fonts inside the app (works offline)
+        run: python3 scripts/localize.py www
+      - run: ls -R www
+      - run: npx cap add android
+      - run: python3 patch_android.py
+      - run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#e11d48' --iconBackgroundColorDark '#e11d48'
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug assembleRelease bundleRelease
+      - name: Sign the APK and AAB
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/kames.jks"
-            echo "KEYSTORE_FILE=$RUNNER_TEMP/kames.jks" >> "$GITHUB_ENV"
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ks.jks
+            BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+            $BT/zipalign -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            $BT/apksigner sign --ks ks.jks --ks-pass env:KS_PASS --key-pass env:KEY_PASS --ks-key-alias "$KS_ALIAS" --out Kames.apk aligned.apk
+            jarsigner -keystore ks.jks -storepass:env KS_PASS -keypass:env KEY_PASS -sigalg SHA256withRSA -digestalg SHA-256 -signedjar Kames.aab android/app/build/outputs/bundle/release/app-release.aab "$KS_ALIAS"
+            rm ks.jks
           else
-            echo "No KEYSTORE_BASE64 secret: building with the debug key."
+            cp android/app/build/outputs/apk/debug/app-debug.apk Kames.apk
           fi
-
-      - name: Build AAB and APK
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle --no-daemon bundleRelease assembleRelease
-
-      - name: Collect files
-        run: |
-          mkdir out
-          cp app/build/outputs/bundle/release/app-release.aab out/Kames.aab
-          cp app/build/outputs/apk/release/app-release.apk out/Kames.apk
-          (cd out && sha256sum Kames.apk > sha256.txt && cat sha256.txt)
-
       - uses: actions/upload-artifact@v4
         with:
-          name: Kames-build
-          path: out/*
-
-      - name: Attach to the release (tags only)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+          name: Kames-apk
+          path: Kames.apk
+      - name: Keep the AAB for Google Play
+        uses: actions/upload-artifact@v4
         with:
-          files: |
-            out/Kames.aab
-            out/Kames.apk
-            out/sha256.txt
+          name: Kames-aab-for-Google-Play
+          path: Kames.aab
+          if-no-files-found: warn
+      - name: Publish APK to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag -y || true
+          gh release create latest Kames.apk --title "Kames APK" --notes "Latest builds: Kames.apk (Android) and Kames-Windows.exe (Windows)"
+  windows:
+    # runs after the APK job, because that job creates the "latest" release this file is added to
+    needs: apk
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect the app files
+        shell: bash
+        run: |
+          mkdir -p desktop/www
+          cp index.html manifest.webmanifest icon.svg icon-192.png icon-512.png desktop/www/
+          python scripts/build-css.py desktop/www
+          python scripts/localize.py desktop/www
+          cp icon-512.png desktop/icon.png
+      - name: Build the Windows app
+        working-directory: desktop
+        run: |
+          npm install
+          npx electron-builder --win portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kames-windows
+          path: desktop/dist/Kames-Windows.exe
+      - name: Add the Windows app to the latest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload latest desktop/dist/Kames-Windows.exe --clobber
