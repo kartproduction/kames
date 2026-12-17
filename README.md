@@ -1,25 +1,50 @@
 # Kames
 
-Six small games from Nepal, Bhutan and around the world, in one calm app. By Kart Production.
+Classic and Nepali games from Kart Production: Bagh-chal, Chungi, Guccha, Keshey, Ludo, chess and Tic-Tac-Toe. Play with friends, against the computer or on your own. Everything runs on your device and works offline.
 
-**Games:** Bagh-chal, chess, Chungi, Keshey, Ludo and Tic-Tac-Toe. Play with a friend on one phone or against the computer. Chungi is also a solo game and a game for up to four players.
+**Official source (the only one):** this repository, https://github.com/kartproduction/kames, and the website https://kartproduction.github.io/kames/. Copies elsewhere are not from Kart Production.
 
-- **No permissions.** Kames has no internet permission and collects nothing. Scores stay on your phone.
-- **Same look as Kauncher.** Light and dark themes follow your phone.
-- **Also on the web:** play in any browser at https://kartproduction.github.io/kauncher/kames.html
+Kames used to be part of [Kauncher](https://kartproduction.github.io/kauncher/) and is now its own app.
 
-## Scores
+## Get it
 
-Scores are saved on your phone, separately from Kauncher. Use **Copy my scores** and **Paste scores** at the bottom of the list to move them between phones or apps.
+| Where | How |
+|---|---|
+| **Web** | https://kartproduction.github.io/kames/ . Open it, then use **Install from Browser** (or your browser's install button) to add it like an app. |
+| **Android** | [Download Kames.apk](https://github.com/kartproduction/kames/releases/latest/download/Kames.apk), open it and allow "install unknown apps" when asked. |
+| **Windows** | [Download Kames-Windows.exe](https://github.com/kartproduction/kames/releases/latest/download/Kames-Windows.exe). If Smart App Control blocks it (the file is not code-signed), use **Install from Browser** in Microsoft Edge instead. |
 
-## Build
+## How it is built
 
-**On GitHub (easiest):** add these secrets under Settings > Secrets and variables > Actions: `KEYSTORE_BASE64` (your keystore file, base64), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Then open the Actions tab, choose **Build Kames** and press **Run workflow**. When it finishes, download `Kames-build`: it holds `Kames.aab` (for Google Play), `Kames.apk` and `sha256.txt`. Pushing a tag such as `v1.0` also builds and attaches them to a release.
+Every push to `main` runs **Actions → Build Kames** (you can also run it by hand):
 
-**On your computer:** open the folder in Android Studio, then Build > Generate Signed App Bundle.
+1. **web** publishes the website to GitHub Pages.
+2. **apk** builds the Android app with Capacitor, publishes `Kames.apk` to the **latest** release and saves `Kames.aab` (for Google Play) under the run’s **Artifacts**. The AAB needs the signing secrets.
+3. **windows** builds the Windows app with Electron and adds `Kames-Windows.exe` to the same release.
 
-Package name: `com.kartproduction.kames`. Raise `versionCode` in `app/build.gradle.kts` for every Play upload.
+During the build, `scripts/build-css.py` compiles the styles when it can, and `scripts/localize.py` saves Tailwind, the fonts and the icons inside the app, so the Android and Windows apps work without internet. If either step fails, the app still works online.
 
-## Licence
+One-time setup:
 
-See `LICENSE`.
+- **Settings → Pages → Source: GitHub Actions.**
+- **Signed APK (recommended):** add the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`, and always use the same key. Without them the workflow publishes a debug-signed APK, and Android will not update an app over one signed with a different key.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole app (all games inside) |
+| `sw.js`, `manifest.webmanifest`, `icon.svg`, `icon-192.png`, `icon-512.png` | Offline cache and install-to-home-screen files |
+| `assets/` | Source images for the Android launcher icon |
+| `capacitor.config.json`, `package.json`, `patch_android.py` | Android build |
+| `desktop/` | Windows app (Electron) |
+| `scripts/build-css.py`, `scripts/localize.py` | Compile the styles and save the libraries for offline use |
+| `.github/workflows/build.yml` | The build |
+
+## When you change the app
+
+After editing `index.html`, raise the cache version at the top of `sw.js` (for example `kames-v1` to `kames-v2`), so people who already opened the web app get the new files.
+
+## License
+
+Copyright (c) 2026 Kart Production. All rights reserved. See [LICENSE](LICENSE).

@@ -1,0 +1,33 @@
+{
+  "name": "kames-desktop",
+  "version": "1.0.0",
+  "description": "Kames for Windows",
+  "author": "Kart Production",
+  "main": "main.js",
+  "private": true,
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.kartproduction.kames",
+    "productName": "Kames",
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "."
+    },
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "Kames-Windows.exe"
+    }
+  }
+}
