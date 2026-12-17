@@ -1,6 +1,6 @@
 // Kames offline cache.
 // Whenever you change any app file, raise the version below (kames-v1 -> kames-v2) so phones fetch the new files.
-const C='kames-v3',F=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','tailwind.css','tailwind.js','fonts.css','phosphor.css'];
+const C='kames-v4',F=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','tailwind.css','tailwind.js','fonts.css','phosphor.css'];
 // The web version loads Tailwind and the fonts from the internet. Keep a copy after the first visit so it also works offline.
 const CDN=/^https:\/\/(cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com)\//;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(async c=>{
