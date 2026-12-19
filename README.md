@@ -1,50 +1,74 @@
-# Kames
+# Kames (कामेस) — Classic & Nepali Games
 
-Classic and Nepali games from Kart Production: Bagh-chal, Chungi, Guccha, Keshey, Ludo, chess and Tic-Tac-Toe. Play with friends, against the computer or on your own. Everything runs on your device and works offline.
+A minimalist, offline-first collection of **8 classic and Nepali heritage games**, built as a single-file Progressive Web App (PWA) with native wrappers for **Android (APK)** and **Windows (.EXE)**.
 
-**Official source (the only one):** this repository, https://github.com/kartproduction/kames, and the website https://kartproduction.github.io/kames/. Copies elsewhere are not from Kart Production.
+Live site: https://kartproduction.github.io/kames/
 
-Kames used to be part of [Kauncher](https://kartproduction.github.io/kauncher/) and is now its own app.
+---
 
-## Get it
+## Included Games (8)
 
-| Where | How |
-|---|---|
-| **Web** | https://kartproduction.github.io/kames/ . Open it, then use **Install from Browser** (or your browser's install button) to add it like an app. |
-| **Android** | [Download Kames.apk](https://github.com/kartproduction/kames/releases/latest/download/Kames.apk), open it and allow "install unknown apps" when asked. |
-| **Windows** | [Download Kames-Windows.exe](https://github.com/kartproduction/kames/releases/latest/download/Kames-Windows.exe). If Smart App Control blocks it (the file is not code-signed), use **Install from Browser** in Microsoft Edge instead. |
+1. **Carrom Board (क्यारम बोर्ड)** — *New!* Classic tabletop flicking game. Play **Vs Bot**, **2 Players** or **4 Players (teams)**. Pull back and release the striker, pocket your own colour, cover the **Queen (रानी)**, and avoid fouls. See the rules below.
+2. **Baghchal (बाघचाल)** — Nepal's asymmetric strategy board game (4 tigers vs 20 goats).
+3. **Guccha (गुच्चा)** — Classic street marble flicking game for 1–4 players.
+4. **Chungi (चुङ्गी)** — Keepy-uppy footbag arcade game for 1–4 players or vs Bot.
+5. **Keshey (केशे)** — Traditional Bhutanese belt wrestling (also played by Nepali-speaking Bhutanese communities).
+6. **Chess (बुद्धिचाल)** — 8×8 chess with check detection, castling, pawn promotion and a computer opponent.
+7. **Ludo (लुडो)** — Classic 15×15 cross board for 2 to 4 players, with or without the computer.
+8. **Tic-Tac-Toe (टिक-ट्याक-टो)** — Fast 3-in-a-row rounds for 1–2 players.
 
-## How it is built
+---
 
-Every push to `main` runs **Actions → Build Kames** (you can also run it by hand):
+## Carrom Board Rules (as implemented)
 
-1. **web** publishes the website to GitHub Pages.
-2. **apk** builds the Android app with Capacitor, publishes `Kames.apk` to the **latest** release and saves `Kames.aab` (for Google Play) under the run’s **Artifacts**. The AAB needs the signing secrets.
-3. **windows** builds the Windows app with Electron and adds `Kames-Windows.exe` to the same release.
+- **Your colour only.** White and black coins; the red Queen is shared. 4 players play as teams (P1 + P3 white, P2 + P4 black), seated bottom, right, top and left.
+- **Keep shooting** while you pocket one of your own coins. Otherwise the turn passes.
+- **Points:** 1 per coin, 3 for the Queen once covered.
+- **Queen:** if you pocket it before any coin of your own, it simply returns to the centre. It can only be pocketed after you have already pocketed one of your own coins, and you must **cover** it by pocketing another of your coins on the next shot (or in the same shot). If you fail, the Queen goes back to the centre and your turn ends.
+- **Fouls** (striker pocketed, an opponent's coin pocketed, or the striker hitting a coin lying behind your own baseline): your turn ends, coins pocketed in that shot return to the centre, and one earlier coin of yours also returns. If you have none yet, you owe one (a "due") and the next coin you pocket goes back instead, as if it had not been pocketed.
+- **Last coin:** pocketing your last coin before the Queen is covered is a foul.
+- **Win:** clear all your coins after the Queen has been covered.
 
-During the build, `scripts/build-css.py` compiles the styles when it can, and `scripts/localize.py` saves Tailwind, the fonts and the icons inside the app, so the Android and Windows apps work without internet. If either step fails, the app still works online.
+---
 
-One-time setup:
+## Key Features
 
-- **Settings → Pages → Source: GitHub Actions.**
-- **Signed APK (recommended):** add the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`, and always use the same key. Without them the workflow publishes a debug-signed APK, and Android will not update an app over one signed with a different key.
+- **Cross-platform:** Web (PWA), Android (APK) and Windows (.EXE).
+- **Bilingual (EN • ने):** instant toggle between English and Nepali.
+- **Match Log:** a **Log** tab records every game with Win / Loss / Draw, mode and time (saved on your device with `localStorage`).
+- **Filters** on the home page, plus an in-game "How to play" panel and sound toggle.
+- **Interactive demos:** live Mobile and Windows preview frames on the homepage.
+- **Offline ready:** the app works without internet (after the first visit on the web), with synthesized sound effects.
 
-## Files
+---
 
-| File | What it is |
-|---|---|
-| `index.html` | The whole app (all games inside) |
-| `sw.js`, `manifest.webmanifest`, `icon.svg`, `icon-192.png`, `icon-512.png` | Offline cache and install-to-home-screen files |
-| `assets/` | Source images for the Android launcher icon |
-| `capacitor.config.json`, `package.json`, `patch_android.py` | Android build |
-| `desktop/` | Windows app (Electron) |
-| `scripts/build-css.py`, `scripts/localize.py` | Compile the styles and save the libraries for offline use |
-| `.github/workflows/build.yml` | The build |
+## Build & Run
 
-## When you change the app
+### Web / local preview
+Open `index.html` in a modern browser, or serve the folder:
+```bash
+npx serve .
+```
 
-After editing `index.html`, raise the cache version at the top of `sw.js` (for example `kames-v1` to `kames-v2`), so people who already opened the web app get the new files.
+### Android (APK) and Windows (.EXE)
+Both apps wrap `index.html`, so a new game such as Carrom Board is included automatically. Builds run on GitHub Actions (`.github/workflows/build.yml`) every time you push to `main`:
+
+- **Web:** published to GitHub Pages.
+- **Android:** `Kames.apk` (and `Kames.aab` for Google Play), added to the `latest` release.
+- **Windows:** `Kames-Windows.exe`, added to the same release.
+
+To build the Windows app on your own PC:
+```bash
+mkdir -p desktop/www
+cp index.html manifest.webmanifest icon.svg icon-192.png icon-512.png desktop/www/
+cp icon-512.png desktop/icon.png
+cd desktop
+npm install
+npx electron-builder --win portable --publish never
+```
+
+---
 
 ## License
 
-Copyright (c) 2026 Kart Production. All rights reserved. See [LICENSE](LICENSE).
+© 2026 Kart Production. All rights reserved.

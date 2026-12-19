@@ -32,7 +32,8 @@ def build(folder, run=run_cli):
     html = open(path, encoding='utf-8').read()
 
     cdn = re.search(r'[ \t]*<script[^>]*src="https://cdn\.tailwindcss\.com[^"]*"[^>]*></script>[ \t]*\r?\n?', html)
-    cfg = re.search(r'[ \t]*<script>\s*tailwind\.config\s*=\s*(\{.*?\})\s*;?\s*</script>[ \t]*\r?\n?', html, re.S)
+    # the settings may sit bare, or inside "if (typeof tailwind !== 'undefined') { ... }" (as in index.html)
+    cfg = re.search(r'[ \t]*<script>\s*(?:if\s*\(\s*typeof tailwind[^)]*\)\s*\{\s*)?tailwind\.config\s*=\s*(\{.*?\})\s*;?\s*(?:\}\s*)?</script>[ \t]*\r?\n?', html, re.S)
     if not cdn:
         print('build-css: no Tailwind CDN script in index.html, nothing to do')
         return False

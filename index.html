@@ -7,16 +7,12 @@
     <meta name="theme-color" content="#e11d48">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <title>Kames — Classic & Nepali Games</title>
-    <!-- Tailwind CSS -->
+    <title>Kames (कामेस) — Classic & Nepali Games</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fonts: Plus Jakarta Sans, Inter & Noto Sans Devanagari -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
-
     <script>
         if (typeof tailwind !== 'undefined') {
             tailwind.config = {
@@ -24,15 +20,11 @@
                 theme: {
                     extend: {
                         fontFamily: {
-                            sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'Inter', 'sans-serif'],
-                            display: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'sans-serif'],
+                            sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+                            display: ['Plus Jakarta Sans', 'Noto Sans Devanagari', 'sans-serif'],
                         },
                         colors: {
                             kames: {
-                                50: '#f8fafc',
-                                100: '#f1f5f9',
-                                200: '#e2e8f0',
-                                800: '#1e293b',
                                 900: '#0f172a',
                                 950: '#090d16',
                                 accent: '#e11d48',
@@ -43,1050 +35,1164 @@
             };
         }
     </script>
-
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         * { -webkit-tap-highlight-color: transparent; }
-        .game-card {
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-        .game-card:active { transform: scale(0.98); }
+        .game-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .game-card:active { transform: scale(0.97); }
+        /* keep tall games reachable: centre only when there is spare room, never clip the top */
+        #stageContent > * { margin-top: auto; margin-bottom: auto; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-kames-950 dark:text-slate-100 antialiased selection:bg-rose-500 selection:text-white transition-colors duration-300">
+<body class="bg-stone-50 text-slate-900 dark:bg-kames-950 dark:text-stone-100 antialiased min-h-screen transition-colors duration-300">
 
-    <!-- Wide Kalm-Inspired Website Shell -->
-    <div class="min-h-screen flex flex-col">
-
-        <!-- Sticky Top Header Bar -->
-        <header class="sticky top-0 z-30 bg-white/90 dark:bg-kames-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-                <!-- Brand -->
-                <button type="button" onclick="goToHomepage()" aria-label="Kames Homepage" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
-                    <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-white flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
-                        <svg class="w-5 h-5 text-white dark:text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M6 4v16" />
-                            <path d="M18 4L8 12l10 8" />
-                            <circle cx="17" cy="12" r="2" fill="currentColor" stroke="none"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="flex items-baseline gap-1.5">
-                            <span class="font-display font-extrabold text-xl tracking-tight">kames</span>
-                            <span class="text-xs font-medium text-slate-400">कामेस</span>
-                        </div>
-                        <p id="brandSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Classic &amp; Nepali Games</p>
-                    </div>
-                </button>
-
-                <!-- Horizontal Navigation Pills -->
-                <nav aria-label="Primary Navigation" class="order-3 lg:order-2 w-full lg:w-auto">
-                    <ul id="topNavList" class="flex items-center justify-start lg:justify-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                        <li>
-                            <button data-filter="all" class="nav-pill active whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition-all">
-                                <span data-i18n="navAll">All Games</span> <span class="ml-1 opacity-75">7</span>
-                            </button>
-                        </li>
-                        <li>
-                            <button data-filter="traditional" class="nav-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-300 transition-all">
-                                <span data-i18n="navHeritage">Nepali Heritage</span>
-                            </button>
-                        </li>
-                        <li>
-                            <button data-filter="board" class="nav-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-300 transition-all">
-                                <span data-i18n="navBoard">Board &amp; Strategy</span>
-                            </button>
-                        </li>
-                        <li>
-                            <button data-filter="arcade" class="nav-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-300 transition-all">
-                                <span data-i18n="navArcade">Quick Arcade</span>
-                            </button>
-                        </li>
-                        <li>
-                            <button data-filter="favorites" class="nav-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-300 transition-all flex items-center gap-1">
-                                <i class="ph-fill ph-heart text-rose-500 text-xs"></i> <span data-i18n="navSaved">Saved</span>
-                            </button>
-                        </li>
-                        <li>
-                            <button data-filter="log" class="nav-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-300 transition-all flex items-center gap-1">
-                                <i class="ph ph-clock-counter-clockwise text-xs"></i> <span data-i18n="navLog">Log</span>
-                            </button>
-                        </li>
-                    </ul>
-                </nav>
-
-                <!-- Right Controls: EN • ने Toggle, Search, Theme -->
-                <div class="order-2 lg:order-3 flex items-center gap-1.5">
-                    <button id="langToggleBtn" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition-opacity">
-                        <span id="langLabel">EN • ने</span>
-                    </button>
-                    <button id="searchToggleBtn" aria-label="Search games" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                        <i class="ph ph-magnifying-glass text-lg"></i>
-                    </button>
-                    <button id="themeToggleBtn" aria-label="Toggle dark mode" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                        <i id="themeIcon" class="ph ph-moon text-lg"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Collapsible Search Bar -->
-            <div id="searchBarContainer" class="hidden border-t border-slate-100 dark:border-slate-800/80">
-                <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5">
-                    <div class="relative max-w-md">
-                        <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-                        <input id="searchInput" type="text" placeholder="Find Baghchal, Chungi, Keshey, Chess..."
-                            class="w-full pl-10 pr-9 py-2 text-sm bg-slate-100 dark:bg-slate-800 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/40">
-                        <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white">
-                            <i class="ph-fill ph-x-circle text-base"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <!-- Main Content -->
-        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-7">
-
-            <!-- Hero & Featured Row -->
-            <section id="featuredBanner" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div class="lg:col-span-8 relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 shadow-md">
-                    <div class="relative z-10 flex flex-col justify-between h-full gap-5">
-                        <div class="flex items-start justify-between gap-4">
-                            <div class="space-y-2 max-w-lg">
-                                <span id="featuredBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span> Featured Classic
-                                </span>
-                                <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">Baghchal</h1>
-                                <p id="featuredDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                                    Outsmart 4 prowling tigers or trap all tigers with 20 goats in Nepal’s classic strategy board game.
-                                </p>
-                            </div>
-                            <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-                                <i class="ph-duotone ph-paw-print text-3xl text-amber-300"></i>
-                            </div>
-                        </div>
-
-                        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-4 text-xs text-slate-300">
-                                <span class="flex items-center gap-1"><i class="ph ph-users"></i> 1–4 Players</span>
-                                <span class="flex items-center gap-1"><i class="ph ph-globe"></i> Plays Offline</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button data-web-only="true" onclick="startOnlineRoom('baghchal')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition-colors flex items-center gap-1.5">
-                                    <i class="ph ph-globe"></i> <span data-i18n="onlineBtn">Online Demo</span>
-                                </button>
-                                <button onclick="launchGame('baghchal')" class="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-                                    <span data-i18n="playNow">Play Now</span> <i class="ph-bold ph-arrow-right"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Quick Stats / Log Summary Card -->
-                <div class="lg:col-span-4 rounded-3xl bg-white dark:bg-kames-900 border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col justify-between gap-4 shadow-sm">
-                    <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400" data-i18n="sessionSummary">Session &amp; Log</span>
-                        <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white mt-0.5" data-i18n="trackMatches">Track Your Matches</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="trackDesc">Every match records your outcome automatically in the Log tab.</p>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="p-2.5 rounded-2xl bg-emerald-500/10">
-                            <div id="statWins" class="font-display font-extrabold text-lg text-emerald-600 dark:text-emerald-400">0</div>
-                            <div class="text-[10px] font-semibold text-slate-500" data-i18n="winsLabel">Wins</div>
-                        </div>
-                        <div class="p-2.5 rounded-2xl bg-rose-500/10">
-                            <div id="statLosses" class="font-display font-extrabold text-lg text-rose-600 dark:text-rose-400">0</div>
-                            <div class="text-[10px] font-semibold text-slate-500" data-i18n="lossesLabel">Losses</div>
-                        </div>
-                        <div class="p-2.5 rounded-2xl bg-amber-500/10">
-                            <div id="statDraws" class="font-display font-extrabold text-lg text-amber-600 dark:text-amber-400">0</div>
-                            <div class="text-[10px] font-semibold text-slate-500" data-i18n="drawsLabel">Draws</div>
-                        </div>
-                    </div>
-                    <button onclick="selectNavFilter('log')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 transition-colors">
-                        <span data-i18n="openLog">Open Match Log</span> →
-                    </button>
-                </div>
-            </section>
-
-            <!-- Cross-Platform, Browser Install & Interactive Mobile/Windows Demos (Web Only) -->
-            <section id="platformsSection" data-web-only="true" class="rounded-3xl bg-white dark:bg-kames-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 space-y-5 shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Kames Cross-Platform</span>
-                        <h2 id="crossPlatformHeading" class="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-white">
-                            Install &amp; Preview Demos
-                        </h2>
-                    </div>
-                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
-                        Web • Android • Windows
-                    </span>
-                </div>
-
-                <!-- Download & Install Row -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                    <button onclick="startOnlineRoom('baghchal')" class="py-3 px-4 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold flex items-center justify-center gap-2 hover:opacity-95 transition-opacity">
-                        <i class="ph-bold ph-globe text-base"></i> <span data-i18n="onlineBtn">Online Demo</span>
-                    </button>
-                    <button onclick="installFromBrowser()" class="py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors">
-                        <i class="ph-bold ph-download-simple text-base"></i> <span data-i18n="installBrowser">Install from Browser</span>
-                    </button>
-                    <a href="https://github.com/kartproduction/kames/releases/latest/download/Kames.apk" download="Kames.apk" onclick="handleDownloadAction('Android APK')" class="py-3 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-2 hover:border-slate-400 transition-colors">
-                        <i class="ph-duotone ph-android-logo text-lg text-emerald-500"></i> <span data-i18n="androidApk">Android APK</span>
-                    </a>
-                    <a href="https://github.com/kartproduction/kames/releases/latest/download/Kames-Windows.exe" download="Kames-Windows.exe" onclick="handleDownloadAction('Windows App')" class="py-3 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-2 hover:border-slate-400 transition-colors">
-                        <i class="ph-duotone ph-windows-logo text-lg text-sky-500"></i> <span data-i18n="windowsApp">Windows App</span>
-                    </a>
-                </div>
-
-                <!-- Side-by-Side Interactive Mobile & Windows Demo Frames -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <!-- Mobile Demo Frame -->
-                    <div class="lg:col-span-5 rounded-[2rem] border-4 border-slate-900 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 flex flex-col justify-between gap-3">
-                        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400">
-                            <span>Mobile Demo</span>
-                            <div class="flex gap-1">
-                                <button id="mobileDemoTabGames" onclick="setMiniDemoTab('mobile', 'games')" class="px-2.5 py-0.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-[10px] font-bold">Games</button>
-                                <button id="mobileDemoTabLog" onclick="setMiniDemoTab('mobile', 'log')" class="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Log</button>
-                            </div>
-                        </div>
-                        <div id="mobileMiniBody" class="space-y-2.5"></div>
-                        <button onclick="openPlatformDemo('mobile')" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">
-                            Expand Full Mobile Frame
-                        </button>
-                    </div>
-
-                    <!-- Windows Demo Frame -->
-                    <div class="lg:col-span-7 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 overflow-hidden flex flex-col justify-between">
-                        <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs font-semibold">
-                            <span class="flex items-center gap-1.5"><i class="ph-duotone ph-windows-logo text-sky-500 text-base"></i> Windows Demo</span>
-                            <div class="flex items-center gap-1.5">
-                                <button id="winDemoTabGames" onclick="setMiniDemoTab('windows', 'games')" class="px-2.5 py-0.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-[10px] font-bold">Games</button>
-                                <button id="winDemoTabLog" onclick="setMiniDemoTab('windows', 'log')" class="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Log</button>
-                            </div>
-                        </div>
-                        <div id="windowsMiniBody" class="p-4 flex-1 space-y-3"></div>
-                        <div class="px-4 pb-4">
-                            <button onclick="openPlatformDemo('windows')" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
-                                Expand Full Windows Frame
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Catalog / Log Section Header -->
-            <div class="flex items-center justify-between">
-                <h2 id="sectionTitle" class="font-display font-bold text-lg tracking-tight text-slate-900 dark:text-white">
-                    All Games
-                </h2>
-                <div class="flex items-center gap-3">
-                    <button id="clearLogBtn" onclick="clearPlayLog()" class="hidden text-xs font-semibold text-rose-500 hover:underline">
-                        Clear Log
-                    </button>
-                    <span id="gameCountLabel" class="text-xs font-medium text-slate-400">7 titles</span>
-                </div>
-            </div>
-
-            <!-- Responsive Games Grid -->
-            <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-6"></div>
-
-            <!-- Match Log List -->
-            <div id="playLogList" class="hidden space-y-2.5 pb-6"></div>
-
-            <!-- Empty State -->
-            <div id="emptyState" class="hidden py-14 text-center space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400">
-                    <i class="ph ph-game-controller text-2xl"></i>
+    <!-- Top Wide Header (Kalm-style rhythm with Kames palette) -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-kames-900/90 backdrop-blur-xl border-b border-stone-200/80 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <!-- Brand Identity (clickable to return home) -->
+            <button onclick="goHome()" class="flex items-center gap-3 text-left group">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-white dark:text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 4v16" />
+                        <path d="M18 4L8 12l10 8" />
+                        <circle cx="17" cy="12" r="2" fill="currentColor" stroke="none"/>
+                    </svg>
                 </div>
                 <div>
-                    <p id="emptyTitle" class="font-semibold text-sm text-slate-700 dark:text-slate-200">No games found</p>
-                    <p id="emptySubtitle" class="text-xs text-slate-400 mt-0.5">Try clearing your search or switching tabs.</p>
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-display font-extrabold text-xl tracking-tight leading-none">kames</span>
+                        <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">कामेस</span>
+                    </div>
+                    <p id="brandSubtitle" class="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-0.5">Classic & Nepali Games</p>
                 </div>
-                <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">
-                    Show All Games
+            </button>
+
+            <!-- Right Controls: EN • ने toggle + Theme -->
+            <div class="flex items-center gap-2">
+                <button id="langToggleBtn" onclick="toggleLanguage()" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-sm hover:opacity-90 transition-opacity">
+                    EN • ने
+                </button>
+                <button id="themeToggleBtn" aria-label="Toggle dark mode" class="w-9 h-9 rounded-full bg-stone-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:opacity-80 transition-opacity">
+                    <i id="themeIcon" class="ph ph-moon text-lg"></i>
                 </button>
             </div>
+        </div>
 
-        </main>
+        <!-- Centered Navigation Pills -->
+        <nav class="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex justify-center">
+            <ul id="topNavList" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <li><button data-filter="all" class="nav-pill active whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"><span data-i18n="allGames">All Games</span> <span class="opacity-75">8</span></button></li>
+                <li><button data-filter="heritage" class="nav-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><span data-i18n="heritage">Heritage</span></button></li>
+                <li><button data-filter="board" class="nav-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><span data-i18n="board">Board &amp; Strategy</span></button></li>
+                <li><button data-filter="arcade" class="nav-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><span data-i18n="arcade">Quick Arcade</span></button></li>
+                <li><button data-filter="log" class="nav-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><span data-i18n="log">Log</span></button></li>
+            </ul>
+        </nav>
+    </header>
 
-        <!-- Footer -->
-        <footer class="border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-kames-900 py-5 px-4 sm:px-6">
-            <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span class="flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Kames • Works Offline
+    <!-- Main Full-Width Website Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+        <!-- Hero Featured Card (Carrom Board) -->
+        <section id="heroSection" class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="space-y-2.5 max-w-xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                    <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+                    <span data-i18n="newBadge">New Classic Added</span>
                 </span>
-                <span>© 2026 Kart Production. All rights reserved.</span>
+                <h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight" data-i18n="heroTitle">Carrom Board (क्यारम बोर्ड)</h1>
+                <p class="text-sm text-slate-300 leading-relaxed" data-i18n="heroDesc">
+                    Classic tabletop flicking game played across Nepal — from tea shops and festivals to local tournaments. Slide your striker, pocket coins (goti), cover the Queen, and play Vs Bot, 2 Players, or 4 Players.
+                </p>
+                <div class="pt-2 flex flex-wrap items-center gap-3">
+                    <button onclick="openModeModal('carrom')" class="px-5 py-2.5 rounded-2xl bg-white text-slate-900 font-bold text-sm hover:bg-stone-100 active:scale-95 transition-all flex items-center gap-2 shadow">
+                        <i class="ph-bold ph-play"></i> <span data-i18n="playCarrom">Play Carrom Board</span>
+                    </button>
+                </div>
             </div>
-        </footer>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-amber-100/95 border-4 border-amber-800/80 shadow-inner flex items-center justify-center shrink-0">
+                <div class="w-12 h-12 rounded-full border-2 border-rose-600/60 flex items-center justify-center">
+                    <div class="w-4 h-4 rounded-full bg-rose-600"></div>
+                </div>
+            </div>
+        </section>
 
-        <!-- Mode & Player Count Modal -->
-        <div id="launchModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-            <div class="w-full max-w-sm bg-white dark:bg-kames-900 rounded-3xl p-6 shadow-2xl border border-slate-200/80 dark:border-slate-800 space-y-5">
-                <div class="flex items-start justify-between">
-                    <div class="flex items-center gap-3.5">
-                        <div id="modalIconBox" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl"></div>
-                        <div>
-                            <span id="modalCategory" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Category</span>
-                            <h3 id="modalTitle" class="font-display font-bold text-xl text-slate-900 dark:text-white">Game Name</h3>
-                            <p id="modalFile" class="text-[11px] font-mono text-slate-400 mt-0.5">filename.html</p>
+        <!-- Games Grid Section -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 id="sectionTitle" class="font-display font-bold text-xl tracking-tight">All Games</h2>
+                <div class="flex items-center gap-3">
+                    <button id="clearLogBtn" onclick="clearPlayLog()" class="hidden text-xs font-semibold text-rose-500 hover:underline">Clear Log</button>
+                    <span id="gameCountLabel" class="text-xs font-semibold text-slate-400">8 titles</span>
+                </div>
+            </div>
+
+            <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Cards rendered by JS -->
+            </div>
+
+            <div id="playLogList" class="hidden space-y-2.5">
+                <!-- Match log rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Cross-Platform Downloads & Install Section -->
+        <section class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-5 rounded-3xl bg-white dark:bg-kames-900 border border-stone-200 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="font-display font-bold text-base">Android app</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Download the APK for mobile play</p>
+                    </div>
+                    <a href="https://github.com/kartproduction/kames/releases/latest/download/Kames.apk" download="Kames.apk" onclick="handleDownloadAction('Android APK')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:opacity-90">
+                        Get APK
+                    </a>
+                </div>
+                <div class="p-5 rounded-3xl bg-white dark:bg-kames-900 border border-stone-200 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="font-display font-bold text-base">Windows app</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Download the PC desktop app (.EXE)</p>
+                    </div>
+                    <a href="https://github.com/kartproduction/kames/releases/latest/download/Kames-Windows.exe" download="Kames-Windows.exe" onclick="handleDownloadAction('Windows App')" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold hover:opacity-90">
+                        Download PC
+                    </a>
+                </div>
+            </div>
+            <button onclick="installFromBrowser()" class="w-full py-3.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm hover:opacity-95 transition-opacity">
+                Install from this browser
+            </button>
+        </section>
+
+        <!-- Interactive Side-by-Side Mobile & Windows Demos -->
+        <section class="space-y-4">
+            <h2 class="font-display font-bold text-lg text-slate-800 dark:text-slate-100">See Kames in the apps</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Mobile Demo Frame -->
+                <div class="lg:col-span-4 rounded-[2rem] border-4 border-slate-900 dark:border-slate-700 bg-white dark:bg-kames-900 p-4 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
+                        <span>9:41</span>
+                        <span class="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Mobile Demo</span>
+                        <span>100%</span>
+                    </div>
+                    <div class="flex gap-1.5 bg-stone-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+                        <button onclick="setDemoTab('mobile', 'games')" id="mTabGames" class="flex-1 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900">Games</button>
+                        <button onclick="setDemoTab('mobile', 'log')" id="mTabLog" class="flex-1 py-1.5 rounded-lg text-slate-600 dark:text-slate-300">Log</button>
+                    </div>
+                    <div id="mobileDemoBody" class="space-y-2 text-xs"></div>
+                </div>
+
+                <!-- Windows Demo Frame -->
+                <div class="lg:col-span-8 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-kames-900 shadow-xl overflow-hidden">
+                    <div class="px-4 py-2.5 bg-slate-900 text-white flex items-center justify-between text-xs font-semibold">
+                        <span class="flex items-center gap-2"><i class="ph-duotone ph-windows-logo text-sky-400 text-base"></i> Kames — Desktop</span>
+                        <span class="tracking-widest text-slate-400">— □ ×</span>
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-display font-bold text-sm">Quick Launch Desktop Arena</span>
+                            <div class="flex gap-1.5 bg-stone-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+                                <button onclick="setDemoTab('win', 'games')" id="wTabGames" class="px-3 py-1 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900">Games</button>
+                                <button onclick="setDemoTab('win', 'log')" id="wTabLog" class="px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300">Log</button>
+                            </div>
                         </div>
+                        <div id="winDemoBody" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
                     </div>
-                    <button onclick="closeModal()" aria-label="Close modal" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
-                        <i class="ph ph-x text-base"></i>
-                    </button>
-                </div>
-
-                <p id="modalDesc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-
-                <div id="modeSelectStep" class="grid grid-cols-2 gap-2.5 pt-1">
-                    <button onclick="confirmStartGame('solo', 2)" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-slate-900 dark:hover:border-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
-                        <i class="ph ph-cpu text-base"></i> Vs Bot
-                    </button>
-                    <button onclick="handlePassAndPlayClick()" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-90 transition-opacity">
-                        <i class="ph ph-users text-base"></i> Pass &amp; Play
-                    </button>
-                </div>
-
-                <div id="modalWebPlatformBar" data-web-only="true" class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                    <button onclick="startOnlineRoom(activeGame ? activeGame.id : 'baghchal')" class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
-                        <i class="ph-bold ph-globe text-sm"></i> Try Online Demo
-                    </button>
-                </div>
-
-                <div id="playerCountStep" class="hidden space-y-2.5 pt-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">How many players?</span>
-                        <button onclick="resetModalStep()" class="text-[11px] text-slate-400 hover:text-slate-700 dark:hover:text-white">Back</button>
-                    </div>
-                    <div id="playerCountButtons" class="grid grid-cols-3 gap-2"></div>
                 </div>
             </div>
-        </div>
+        </section>
+    </main>
 
-        <!-- Full Playable Game / Demo / Online Stage -->
-        <div id="gameStage" class="fixed inset-0 z-50 hidden flex-col bg-white dark:bg-kames-900">
-            <div class="max-w-3xl w-full mx-auto px-4 sm:px-6 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-                <button onclick="exitGameStage()" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:opacity-80">
-                    <i class="ph-bold ph-arrow-left"></i> Home
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 border-t border-stone-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 space-y-1">
+        <p>© 2026 Kart Production. All rights reserved.</p>
+        <p class="text-[11px] text-slate-400">Offline-First PWA • Web • Android • Windows</p>
+    </footer>
+
+    <!-- Mode Selection Modal (Vs Bot / 2 Players / 4 Players) -->
+    <div id="modeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm bg-white dark:bg-kames-900 rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-start justify-between">
+                <div>
+                    <span id="modalCat" class="text-[10px] font-bold uppercase tracking-wider text-rose-500">Game</span>
+                    <h3 id="modalTitle" class="font-display font-bold text-xl">Title</h3>
+                </div>
+                <button onclick="closeModeModal()" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="ph-bold ph-x"></i>
                 </button>
-                <div class="text-center">
-                    <h4 id="stageTitle" class="font-display font-bold text-sm text-slate-900 dark:text-white">Game</h4>
-                    <p id="stageMode" class="text-[10px] font-medium text-slate-400">Pass &amp; Play</p>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="soundToggleBtn" onclick="toggleSound()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300" title="Sound">
-                        <i id="soundIcon" class="ph-bold ph-speaker-high text-sm"></i>
-                    </button>
-                    <button onclick="toggleRulesOverlay()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300" title="How to Play">
-                        <i class="ph-bold ph-question text-sm"></i>
-                    </button>
-                    <button onclick="restartCurrentGame()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300" title="Restart">
-                        <i class="ph-bold ph-arrow-counter-clockwise text-sm"></i>
-                    </button>
-                </div>
             </div>
-
-            <div id="rulesOverlay" class="hidden bg-amber-50 dark:bg-slate-800/95 border-b border-amber-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200">
-                <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-start justify-between gap-3">
-                    <p id="rulesText" class="leading-relaxed"></p>
-                    <button onclick="toggleRulesOverlay()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white shrink-0">
-                        <i class="ph-bold ph-x"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div id="stageContent" class="flex-1 w-full max-w-3xl mx-auto flex flex-col items-center justify-center p-4 overflow-y-auto"></div>
+            <p id="modalDesc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div id="modalButtons" class="grid grid-cols-1 gap-2"></div>
         </div>
+    </div>
 
-        <!-- Toast -->
-        <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
-            <div class="px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-xl flex items-center gap-2 whitespace-nowrap">
-                <i class="ph-fill ph-check-circle text-emerald-400 dark:text-emerald-600 text-sm"></i>
-                <span id="toastMessage">Ready</span>
+    <!-- Full-Screen Playable Game Stage -->
+    <div id="gameStage" class="fixed inset-0 z-50 hidden flex-col bg-stone-50 dark:bg-kames-950">
+        <div class="px-4 sm:px-6 py-3 bg-white dark:bg-kames-900 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between">
+            <button onclick="exitGameStage()" class="px-3.5 py-1.5 rounded-full bg-stone-100 dark:bg-slate-800 text-xs font-bold flex items-center gap-1.5">
+                <i class="ph-bold ph-arrow-left"></i> Home
+            </button>
+            <div class="text-center">
+                <h4 id="stageTitle" class="font-display font-bold text-sm">Game</h4>
+                <p id="stageMode" class="text-[11px] text-slate-400">Mode</p>
             </div>
+            <div class="flex items-center gap-1.5">
+                <button id="soundToggleBtn" onclick="toggleSound()" aria-label="Sound" title="Sound" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                    <i id="soundIcon" class="ph-bold ph-speaker-high text-sm"></i>
+                </button>
+                <button onclick="toggleRulesOverlay()" aria-label="How to play" title="How to play" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                    <i class="ph-bold ph-question text-sm"></i>
+                </button>
+                <button onclick="restartCurrentGame()" class="px-3 py-1.5 rounded-full bg-stone-100 dark:bg-slate-800 text-xs font-bold flex items-center gap-1">
+                    <i class="ph-bold ph-arrow-counter-clockwise"></i> Restart
+                </button>
+            </div>
+        </div>
+        <div id="rulesOverlay" class="hidden bg-amber-50 dark:bg-slate-800/95 border-b border-amber-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200">
+            <div class="max-w-xl mx-auto px-4 sm:px-6 py-3 flex items-start justify-between gap-3">
+                <p id="rulesText" class="leading-relaxed"></p>
+                <button onclick="toggleRulesOverlay()" aria-label="Close" class="text-slate-400 hover:text-slate-700 dark:hover:text-white shrink-0"><i class="ph-bold ph-x"></i></button>
+            </div>
+        </div>
+        <div id="stageContent" class="flex-1 overflow-y-auto p-4 flex flex-col items-center"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+        <div class="px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl">
+            <span id="toastMessage">Notification</span>
         </div>
     </div>
 
     <script>
-        const GAMES = [
-            {
-                id: 'baghchal',
-                title: 'Baghchal',
-                neTitle: 'बाघचाल',
-                subtitle: 'Tigers & Goats',
-                neSubtitle: 'बाघ र बाख्रा',
-                file: 'baghchal.html',
-                category: 'traditional',
-                categoryLabel: 'Nepali Heritage',
-                players: '1–2P',
-                icon: 'ph-duotone ph-paw-print',
-                accentBg: 'bg-amber-50 dark:bg-amber-950/40',
-                accentText: 'text-amber-600 dark:text-amber-400',
-                description: 'Traditional Nepali asymmetric board game. Control 4 tigers hunting goats, or command 20 goats to surround and trap all tigers.',
-                favorite: true
-            },
-            {
-                id: 'guccha',
-                title: 'Guccha',
-                neTitle: 'गुच्चा',
-                subtitle: 'Marble Flick',
-                neSubtitle: 'गुच्चा खेल',
-                file: 'guccha.html',
-                category: 'traditional',
-                categoryLabel: 'Nepali Heritage',
-                players: '1–4P',
-                maxPlayers: 4,
-                icon: 'ph-duotone ph-circles-three-plus',
-                accentBg: 'bg-emerald-50 dark:bg-emerald-950/40',
-                accentText: 'text-emerald-600 dark:text-emerald-400',
-                description: 'Classic marble game. Aim with precision, control your flick power, and knock target marbles out of the ring.',
-                favorite: true
-            },
-            {
-                id: 'chungi',
-                title: 'Chungi',
-                neTitle: 'चुङ्गी',
-                subtitle: 'Keepy Uppy',
-                neSubtitle: 'चुङ्गी किक',
-                file: 'chungi.html',
-                category: 'arcade',
-                categoryLabel: 'Nepali Heritage',
-                players: '1–4P',
-                maxPlayers: 4,
-                icon: 'ph-duotone ph-feather',
-                accentBg: 'bg-rose-50 dark:bg-rose-950/40',
-                accentText: 'text-rose-600 dark:text-rose-400',
-                description: 'Keep the Chungi airborne with well-timed kicks. Play Vs Bot or 2–4 Players Pass & Play.',
-                favorite: false
-            },
-            {
-                id: 'keshey',
-                title: 'Keshey',
-                neTitle: 'केशे',
-                subtitle: 'Bhutanese Wrestling',
-                neSubtitle: 'भुटानी कुस्ती',
-                file: 'keshey.html',
-                category: 'traditional',
-                categoryLabel: 'Himalayan Heritage',
-                players: '1–2P',
-                icon: 'ph-duotone ph-shield-star',
-                accentBg: 'bg-violet-50 dark:bg-violet-950/40',
-                accentText: 'text-violet-600 dark:text-violet-400',
-                description: 'Bhutanese wrestling: hold the waist, keep your balance, throw your opponent.',
-                favorite: false
-            },
-            {
-                id: 'chess',
-                title: 'Chess',
-                neTitle: 'बुद्धिचाल',
-                subtitle: 'Royal Strategy',
-                neSubtitle: 'रणनीतिक चाल',
-                file: 'chess.html',
-                category: 'board',
-                categoryLabel: 'Board & Strategy',
-                players: '1–2P',
-                icon: 'ph-duotone ph-crown',
-                accentBg: 'bg-slate-100 dark:bg-slate-800',
-                accentText: 'text-slate-700 dark:text-slate-200',
-                description: '8×8 tactical chess with check detection, castling, pawn promotion, and computer opponent.',
-                favorite: true
-            },
-            {
-                id: 'ludo',
-                title: 'Ludo',
-                neTitle: 'लुडो',
-                subtitle: '2 to 4 Players',
-                neSubtitle: '२ देखि ४ खेलाडी',
-                file: 'ludo.html',
-                category: 'board',
-                categoryLabel: 'Board & Strategy',
-                players: '2–4P',
-                maxPlayers: 4,
-                icon: 'ph-duotone ph-dice-six',
-                accentBg: 'bg-sky-50 dark:bg-sky-950/40',
-                accentText: 'text-sky-600 dark:text-sky-400',
-                description: '2 to 4 players, with or without the computer. Race all four tokens home on the classic cross board.',
-                favorite: false
-            },
-            {
-                id: 'tictactoe',
-                title: 'Tic-Tac-Toe',
-                neTitle: 'टिक-ट्याक-टो',
-                subtitle: '3-in-a-Row',
-                neSubtitle: 'तीन लाइन',
-                file: 'tictactoe.html',
-                category: 'arcade',
-                categoryLabel: 'Quick Arcade',
-                players: '1–2P',
-                icon: 'ph-duotone ph-hash',
-                accentBg: 'bg-indigo-50 dark:bg-indigo-950/40',
-                accentText: 'text-indigo-600 dark:text-indigo-400',
-                description: 'Two players or against the computer. Fast rounds of X’s and O’s.',
-                favorite: false
-            }
-        ];
-
-        const I18N = {
-            en: {
-                brandSubtitle: 'Classic & Nepali Games',
-                navAll: 'All Games',
-                navHeritage: 'Nepali Heritage',
-                navBoard: 'Board & Strategy',
-                navArcade: 'Quick Arcade',
-                navSaved: 'Saved',
-                navLog: 'Log',
-                featuredBadge: 'Featured Classic',
-                featuredDesc: 'Outsmart 4 prowling tigers or trap all tigers with 20 goats in Nepal’s classic strategy board game.',
-                onlineBtn: 'Online Demo',
-                playNow: 'Play Now',
-                sessionSummary: 'Session & Log',
-                trackMatches: 'Track Your Matches',
-                trackDesc: 'Every match records your outcome automatically in the Log tab.',
-                winsLabel: 'Wins',
-                lossesLabel: 'Losses',
-                drawsLabel: 'Draws',
-                openLog: 'Open Match Log',
-                crossPlatformHeading: 'Install & Preview Demos',
-                installBrowser: 'Install from Browser',
-                androidApk: 'Android APK',
-                windowsApp: 'Windows App'
-            },
-            ne: {
-                brandSubtitle: 'क्लासिक र नेपाली खेलहरू',
-                navAll: 'सबै खेलहरू',
-                navHeritage: 'नेपाली सम्पदा',
-                navBoard: 'बोर्ड र रणनीति',
-                navArcade: 'छिटो आर्केड',
-                navSaved: 'सेभ गरिएका',
-                navLog: 'लग',
-                featuredBadge: 'विशेष खेल',
-                featuredDesc: '४ बाघलाई घेराबन्दी गर्नुहोस् वा २० बाख्रा जोगाउनुहोस् — परम्परागत बाघचाल खेल्नुहोस्।',
-                onlineBtn: 'अनलाइन डेमो',
-                playNow: 'अहिले खेल्नुहोस्',
-                sessionSummary: 'नतिजा र लग',
-                trackMatches: 'तपाईंको खेल रेकर्ड',
-                trackDesc: 'जित, हार वा बराबरी स्वतः लग ट्याबमा सुरक्षित हुन्छ।',
-                winsLabel: 'जित',
-                lossesLabel: 'हार',
-                drawsLabel: 'बराबरी',
-                openLog: 'लग हेर्नुहोस्',
-                crossPlatformHeading: 'इन्स्टल गर्नुहोस् र डेमो हेर्नुहोस्',
-                installBrowser: 'ब्राउजरबाट इन्स्टल',
-                androidApk: 'एन्ड्रोइड APK',
-                windowsApp: 'विन्डोज एप'
-            }
-        };
-
+        // =========================================================
+        // 1. TRANSLATIONS & STATE
+        // =========================================================
         let currentLang = 'en';
         let currentFilter = 'all';
-        let searchQuery = '';
         let activeGame = null;
-        let currentMode = 'pass';
+        let currentMode = 'solo';
         let currentPlayerCount = 2;
         let gameCleanupFn = null;
         let gameSession = 0;
-        // Runs fn later, but only if the same game is still on screen.
+        let soundEnabled = true;
+        // Runs fn later, but only if the same game is still on screen (stops bots acting after Exit / Restart).
         function later(fn, ms) { const s = gameSession; setTimeout(() => { if (s === gameSession) fn(); }, ms); }
         function stopGame() {
             gameSession++;
             if (gameCleanupFn) { gameCleanupFn(); gameCleanupFn = null; }
-            const d = document.getElementById('stageContent').dataset;
-            delete d.bcDone; delete d.gucchaDone; delete d.ludoDone; delete d.chessDone;
+            const sc = document.getElementById('stageContent');
+            if (sc) { delete sc.dataset.bcDone; delete sc.dataset.gucchaDone; delete sc.dataset.ludoDone; delete sc.dataset.chessDone; }
         }
-        let soundEnabled = true;
-        let miniDemoTabs = { mobile: 'games', windows: 'games' };
+        let demoTabs = { mobile: 'games', win: 'games' };
+
+        const I18N = {
+            en: {
+                brandSubtitle: 'Classic & Nepali Games',
+                newBadge: 'New Classic Added',
+                heroTitle: 'Carrom Board (क्यारम बोर्ड)',
+                heroDesc: 'Classic tabletop flicking game played across Nepal — from tea shops and festivals to local tournaments. Slide your striker, pocket coins (goti), cover the Queen, and play Vs Bot, 2 Players, or 4 Players.',
+                playCarrom: 'Play Carrom Board',
+                playBaghchal: 'Play Baghchal',
+                allGames: 'All Games',
+                heritage: 'Heritage',
+                board: 'Board & Strategy',
+                arcade: 'Quick Arcade',
+                log: 'Log'
+            },
+            ne: {
+                brandSubtitle: 'क्लासिक र नेपाली खेलहरू',
+                newBadge: 'नयाँ क्लासिक खेल',
+                heroTitle: 'क्यारम बोर्ड (Carrom Board)',
+                heroDesc: 'नेपालभर चिया पसलदेखि चाडपर्व र प्रतियोगितासम्म खेलिने चर्चित बोर्ड खेल। स्ट्राइकर सार्नुहोस्, गोटी खसाल्नुहोस्, रानी कभर गर्नुहोस् र बोट, २ खेलाडी वा ४ खेलाडीसँग खेल्नुहोस्।',
+                playCarrom: 'क्यारम बोर्ड खेल्नुहोस्',
+                playBaghchal: 'बाघचाल खेल्नुहोस्',
+                allGames: 'सबै खेलहरू',
+                heritage: 'परम्परागत',
+                board: 'बोर्ड र रणनीति',
+                arcade: 'छिटो आर्केड',
+                log: 'लग'
+            }
+        };
+
+        const GAMES = [
+            {
+                id: 'carrom',
+                title: 'Carrom Board',
+                titleNe: 'क्यारम बोर्ड',
+                subtitle: 'Striker, Goti & Queen',
+                category: 'heritage',
+                categoryLabel: 'Nepali & South Asian',
+                players: '1, 2, 4P',
+                modes: ['solo', '2p', '4p'],
+                icon: 'ph-duotone ph-disc',
+                accentBg: 'bg-amber-50 dark:bg-amber-950/40',
+                accentText: 'text-amber-600 dark:text-amber-400',
+                description: 'Slide the striker along the baseline, pull back to aim & flick coins (goti) into corner pockets. Includes corner arrows, center rosette, foul return, and Queen (रानी) cover rules.'
+            },
+            {
+                id: 'baghchal',
+                title: 'Baghchal',
+                titleNe: 'बाघचाल',
+                subtitle: 'Tigers & Goats',
+                category: 'heritage',
+                categoryLabel: 'Nepali Heritage',
+                players: '1–2P',
+                modes: ['solo', '2p'],
+                icon: 'ph-duotone ph-paw-print',
+                accentBg: 'bg-orange-50 dark:bg-orange-950/40',
+                accentText: 'text-orange-600 dark:text-orange-400',
+                description: 'Outsmart 4 prowling tigers or trap them using 20 goats on Nepal’s iconic 5×5 board.'
+            },
+            {
+                id: 'guccha',
+                maxPlayers: 4,
+                title: 'Guccha',
+                titleNe: 'गुच्चा',
+                subtitle: 'Marble Flick',
+                category: 'heritage',
+                categoryLabel: 'Nepali Heritage',
+                players: '1–4P',
+                modes: ['solo', '2p', '4p'],
+                icon: 'ph-duotone ph-circles-three-plus',
+                accentBg: 'bg-emerald-50 dark:bg-emerald-950/40',
+                accentText: 'text-emerald-600 dark:text-emerald-400',
+                description: 'Classic street marble game. Aim and flick your striker to knock marbles out of the ring.'
+            },
+            {
+                id: 'chungi',
+                maxPlayers: 4,
+                title: 'Chungi',
+                titleNe: 'चुङ्गी',
+                subtitle: 'Keepy Uppy',
+                category: 'arcade',
+                categoryLabel: 'Nepali Heritage',
+                players: '1–4P',
+                modes: ['solo', '2p'],
+                icon: 'ph-duotone ph-feather',
+                accentBg: 'bg-rose-50 dark:bg-rose-950/40',
+                accentText: 'text-rose-600 dark:text-rose-400',
+                description: 'Tap the Chungi footbag to keep it airborne and rack up high scores.'
+            },
+            {
+                id: 'keshey',
+                title: 'Keshey',
+                titleNe: 'केशे',
+                subtitle: 'Bhutanese Wrestling',
+                category: 'heritage',
+                categoryLabel: 'Bhutanese Heritage',
+                players: '1–2P',
+                modes: ['solo', '2p'],
+                icon: 'ph-duotone ph-shield-star',
+                accentBg: 'bg-violet-50 dark:bg-violet-950/40',
+                accentText: 'text-violet-600 dark:text-violet-400',
+                description: 'Traditional Bhutanese wrestling (also played by Nepali-speaking Bhutanese communities): hold the waist, keep your balance, and throw your opponent.'
+            },
+            {
+                id: 'chess',
+                title: 'Chess',
+                titleNe: 'बुद्धिचाल',
+                subtitle: 'Royal Strategy',
+                category: 'board',
+                categoryLabel: 'Board & Strategy',
+                players: '1–2P',
+                modes: ['solo', '2p'],
+                icon: 'ph-duotone ph-crown',
+                accentBg: 'bg-slate-100 dark:bg-slate-800',
+                accentText: 'text-slate-700 dark:text-slate-200',
+                description: 'Classic 8×8 tactical strategy board game.'
+            },
+            {
+                id: 'ludo',
+                maxPlayers: 4,
+                title: 'Ludo',
+                titleNe: 'लुडो',
+                subtitle: '2 to 4 Players',
+                category: 'board',
+                categoryLabel: 'Board & Strategy',
+                players: '2–4P',
+                modes: ['solo', '2p', '4p'],
+                icon: 'ph-duotone ph-dice-six',
+                accentBg: 'bg-sky-50 dark:bg-sky-950/40',
+                accentText: 'text-sky-600 dark:text-sky-400',
+                description: 'Race all 4 tokens home on the classic cross board.'
+            },
+            {
+                id: 'tictactoe',
+                title: 'Tic-Tac-Toe',
+                titleNe: 'टिक-ट्याक-टो',
+                subtitle: '3-in-a-Row',
+                category: 'arcade',
+                categoryLabel: 'Quick Arcade',
+                players: '1–2P',
+                modes: ['solo', '2p'],
+                icon: 'ph-duotone ph-hash',
+                accentBg: 'bg-indigo-50 dark:bg-indigo-950/40',
+                accentText: 'text-indigo-600 dark:text-indigo-400',
+                description: 'Quick 3-in-a-row rounds against a friend or Bot.'
+            }
+        ];
 
         const PLAY_LOG = (() => {
             try {
-                const saved = JSON.parse(localStorage.getItem('kames_play_log_v1') || '[]');
+                const raw = localStorage.getItem('kames_play_log_v2') || localStorage.getItem('kames_play_log_v1') || '[]';
+                const saved = JSON.parse(raw);
                 return Array.isArray(saved) ? saved : [];
-            } catch (e) {
-                return [];
-            }
+            } catch (e) { return []; }
         })();
 
-        function updateStatsSummary() {
-            const wins = PLAY_LOG.filter(x => x.outcome === 'won').length;
-            const losses = PLAY_LOG.filter(x => x.outcome === 'lost').length;
-            const draws = PLAY_LOG.filter(x => x.outcome === 'drew').length;
-            const wEl = document.getElementById('statWins');
-            const lEl = document.getElementById('statLosses');
-            const dEl = document.getElementById('statDraws');
-            if (wEl) wEl.textContent = wins;
-            if (lEl) lEl.textContent = losses;
-            if (dEl) dEl.textContent = draws;
-        }
-
-        function recordBotOutcome(gameId, outcome, mode = 'solo') {
-            const game = GAMES.find(g => g.id === gameId);
-            if (!game || !['won', 'lost', 'drew'].includes(outcome)) return;
+        function recordMatch(gameId, outcome, modeLabel = 'Vs Bot') {
+            const g = GAMES.find(x => x.id === gameId);
+            if (!g) return;
             PLAY_LOG.unshift({
-                id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                 gameId,
-                gameTitle: game.title,
-                mode: mode === 'solo' ? 'Vs Bot' : `${currentPlayerCount || 2}P Pass & Play`,
+                gameTitle: g.title,
                 outcome,
+                mode: modeLabel,
                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             });
-            try {
-                localStorage.setItem('kames_play_log_v1', JSON.stringify(PLAY_LOG.slice(0, 100)));
-            } catch (e) {}
-            updateStatsSummary();
-            renderMiniDemos();
+            try { localStorage.setItem('kames_play_log_v2', JSON.stringify(PLAY_LOG.slice(0, 50))); } catch (e) {}
+            renderDemos();
             if (currentFilter === 'log') renderGames();
+        }
+
+        // Games call this with mode 'solo' (vs bot) or 'pass' (pass & play)
+        function recordBotOutcome(gameId, outcome, mode = 'solo') {
+            if (!['won', 'lost', 'drew'].includes(outcome)) return;
+            recordMatch(gameId, outcome, mode === 'solo' ? 'Vs Bot' : `${currentPlayerCount || 2}P Pass & Play`);
         }
 
         function clearPlayLog() {
             PLAY_LOG.length = 0;
-            try { localStorage.removeItem('kames_play_log_v1'); } catch (e) {}
-            updateStatsSummary();
-            renderMiniDemos();
+            try { localStorage.removeItem('kames_play_log_v2'); } catch (e) {}
             renderGames();
+            renderDemos();
             showToast('Game log cleared');
         }
 
-        function applyLanguage() {
-            const dict = I18N[currentLang] || I18N.en;
-            document.documentElement.lang = currentLang;
-            document.getElementById('langLabel').textContent = currentLang === 'en' ? 'EN • ने' : 'ने • EN';
+        // Synthesized Web Audio FX
+        const AudioFX = (() => {
+            let ctx = null;
+            function play(freq, type = 'sine', dur = 0.08, vol = 0.1) {
+                if (!soundEnabled) return;
+                try {
+                    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    if (ctx.state === 'suspended') ctx.resume();
+                    const osc = ctx.createOscillator(), gain = ctx.createGain();
+                    osc.type = type; osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(vol, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(); osc.stop(ctx.currentTime + dur);
+                } catch (e) {}
+            }
+            return {
+                tap: () => play(520, 'sine', 0.06, 0.08),
+                hit: () => play(360, 'triangle', 0.05, 0.12),
+                pocket: () => { play(480, 'triangle', 0.08, 0.14); setTimeout(() => play(740, 'triangle', 0.12, 0.14), 60); },
+                miss: () => play(180, 'sawtooth', 0.14, 0.08),
+                capture: () => { play(320, 'triangle', 0.08, 0.15); setTimeout(() => play(640, 'triangle', 0.12, 0.15), 70); },
+                dice: () => play(260 + Math.random() * 240, 'square', 0.05, 0.08),
+                win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => play(f, 'triangle', 0.16, 0.12), i * 80))
+            };
+        })();
+
+        const GAME_RULES = {
+            carrom: 'Flick the striker from your baseline. Pocket only your own colour (white or black) and keep shooting while you do. The red Queen counts 3 but only after one of your own coins, and you must cover it with another of your coins on the next shot (or in the same shot), or it returns to the centre. Fouls (striker pocketed, an opponent coin pocketed, or striking a coin that lies behind your own baseline): your turn ends, coins pocketed that shot go back to the centre and one earlier coin of yours returns too (or you owe one). Pocketing your last coin before the Queen is covered is a foul. Win by clearing all your coins after the Queen is covered.',
+            baghchal: 'Goats (20) are placed on the points first, then slide along the lines. Tigers (4) capture a goat by jumping over it onto an empty point along a line. Tigers win with 5 captures; goats win by trapping every tiger.',
+            guccha: 'Pull back and release the white striker marble to hit the coloured marbles out of the ring. Knocking a marble out gives you a bonus shot.',
+            chungi: 'Tap the Chungi to kick it upward and keep it in the air. Play Vs Bot or 2 to 4 players, passing the device.',
+            keshey: 'Bhutanese belt wrestling: hold the waist, keep your balance, then throw your opponent.',
+            chess: 'Tap a piece to see its legal moves. Includes castling, check detection, pawn promotion and a computer opponent.',
+            ludo: 'Roll a 6 to bring a token out of your base. Race all 4 tokens home to the centre.',
+            tictactoe: 'Line up 3 marks in a row, column or diagonal. Play Vs Bot or 2 players.'
+        };
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').className = soundEnabled ? 'ph-bold ph-speaker-high text-sm' : 'ph-bold ph-speaker-slash text-sm text-rose-500';
+            showToast(soundEnabled ? 'Sound on' : 'Sound muted');
+        }
+        function toggleRulesOverlay() {
+            document.getElementById('rulesOverlay').classList.toggle('hidden');
+        }
+
+        // Install from the browser (PWA) and download links
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+        async function installFromBrowser() {
+            AudioFX.tap();
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                showToast(choice.outcome === 'accepted' ? 'Kames installed!' : 'Install dismissed');
+            } else {
+                showToast('Browser menu → Install App / Add to Home Screen');
+            }
+        }
+        function handleDownloadAction(label) {
+            AudioFX.tap();
+            showToast(`Downloading ${label}...`);
+        }
+
+        // =========================================================
+        // 2. UI RENDERING, LANGUAGE & NAVIGATION
+        // =========================================================
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ne' : 'en';
+            const dict = I18N[currentLang];
             document.getElementById('brandSubtitle').textContent = dict.brandSubtitle;
-            document.getElementById('featuredDesc').textContent = dict.featuredDesc;
-            document.getElementById('crossPlatformHeading').textContent = dict.crossPlatformHeading;
             document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.dataset.i18n;
-                if (dict[key]) el.textContent = dict[key];
+                const k = el.dataset.i18n;
+                if (dict[k]) el.textContent = dict[k];
             });
+            document.getElementById('langToggleBtn').textContent = currentLang === 'en' ? 'EN • ने' : 'ने • EN';
             renderGames();
         }
 
-        function toggleLanguage() {
-            currentLang = currentLang === 'en' ? 'ne' : 'en';
-            applyLanguage();
-            showToast(currentLang === 'ne' ? 'नेपाली भाषा चयन गरियो' : 'Switched to English');
-        }
-
-        function isStandaloneAppMode() {
-            const params = new URLSearchParams(window.location.search);
-            return params.get('app') === '1' ||
-                window.matchMedia('(display-mode: standalone)').matches ||
-                window.navigator.standalone === true ||
-                /KamesApp|Capacitor|Electron/i.test(navigator.userAgent) ||
-                !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-        }
-
-        function applyPlatformVisibility() {
-            const hideWebCrossPlatform = isStandaloneAppMode();
-            document.querySelectorAll('[data-web-only="true"]').forEach(el => {
-                el.style.display = hideWebCrossPlatform ? 'none' : '';
+        function goHome() {
+            closeModeModal();
+            exitGameStage();
+            currentFilter = 'all';
+            document.querySelectorAll('.nav-pill').forEach(p => {
+                const isAll = p.dataset.filter === 'all';
+                p.className = isAll
+                    ? 'nav-pill active whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm'
+                    : 'nav-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
             });
+            renderGames();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function setMiniDemoTab(platform, tab) {
-            miniDemoTabs[platform] = tab;
-            const isMobile = platform === 'mobile';
-            const gBtn = document.getElementById(isMobile ? 'mobileDemoTabGames' : 'winDemoTabGames');
-            const lBtn = document.getElementById(isMobile ? 'mobileDemoTabLog' : 'winDemoTabLog');
-            const activeCls = 'px-2.5 py-0.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-[10px] font-bold';
-            const idleCls = 'px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold';
-            if (gBtn && lBtn) {
-                gBtn.className = tab === 'games' ? activeCls : idleCls;
-                lBtn.className = tab === 'log' ? activeCls : idleCls;
-            }
-            renderMiniDemos();
-        }
-
-        function renderMiniDemos() {
-            const mBody = document.getElementById('mobileMiniBody');
-            const wBody = document.getElementById('windowsMiniBody');
-            if (!mBody || !wBody) return;
-
-            if (miniDemoTabs.mobile === 'log') {
-                mBody.innerHTML = PLAY_LOG.length
-                    ? PLAY_LOG.slice(0, 3).map(item => `
-                        <div class="flex items-center justify-between text-[11px] p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-                            <span class="font-semibold">${item.gameTitle}</span>
-                            <span class="uppercase font-bold text-indigo-600 dark:text-indigo-400">${item.outcome}</span>
-                        </div>
-                    `).join('')
-                    : `<p class="text-[11px] text-slate-400 py-4 text-center">No matches logged yet.</p>`;
-            } else {
-                mBody.innerHTML = `
-                    <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-                        <button onclick="launchGame('baghchal')" class="p-2.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-left">🐅 Baghchal</button>
-                        <button onclick="launchGame('keshey')" class="p-2.5 rounded-xl bg-violet-500/15 text-violet-700 dark:text-violet-300 text-left">🤼 Keshey</button>
-                        <button onclick="launchGame('chungi')" class="p-2.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 text-left">🪶 Chungi</button>
-                        <button onclick="launchGame('ludo')" class="p-2.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-left">🎲 Ludo</button>
-                    </div>
-                `;
-            }
-
-            if (miniDemoTabs.windows === 'log') {
-                wBody.innerHTML = PLAY_LOG.length
-                    ? PLAY_LOG.slice(0, 4).map(item => `
-                        <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-                            <span><b>${item.gameTitle}</b> <span class="text-slate-400">(${item.mode})</span></span>
-                            <span class="font-bold text-emerald-600 dark:text-emerald-400">${item.outcome.toUpperCase()} • ${item.time}</span>
-                        </div>
-                    `).join('')
-                    : `<p class="text-xs text-slate-400 py-6 text-center">Play any game to see desktop match history here.</p>`;
-            } else {
-                wBody.innerHTML = `
-                    <div class="grid grid-cols-3 gap-2 text-xs font-bold">
-                        <button onclick="launchGame('chess')" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-left">♔ Chess</button>
-                        <button onclick="launchGame('guccha')" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-left">⚪ Guccha</button>
-                        <button onclick="launchGame('tictactoe')" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-left"># Tic-Tac-Toe</button>
-                    </div>
-                `;
-            }
-        }
+        document.querySelectorAll('.nav-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('.nav-pill').forEach(p => {
+                    p.className = 'nav-pill whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+                });
+                pill.className = 'nav-pill active whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm';
+                currentFilter = pill.dataset.filter;
+                renderGames();
+            });
+        });
 
         function renderGames() {
-            applyPlatformVisibility();
-            updateStatsSummary();
-            renderMiniDemos();
-
-            const gamesGrid = document.getElementById('gamesGrid');
-            const playLogList = document.getElementById('playLogList');
-            const clearLogBtn = document.getElementById('clearLogBtn');
-            const emptyState = document.getElementById('emptyState');
-            const sectionTitle = document.getElementById('sectionTitle');
-            const gameCountLabel = document.getElementById('gameCountLabel');
-            const featuredBanner = document.getElementById('featuredBanner');
-            const platformsSection = document.getElementById('platformsSection');
-
-            const isHomeAll = currentFilter === 'all' && searchQuery.trim() === '';
-            featuredBanner.classList.toggle('hidden', !isHomeAll);
-            if (platformsSection) platformsSection.classList.toggle('hidden', !isHomeAll || isStandaloneAppMode());
+            const grid = document.getElementById('gamesGrid');
+            const logList = document.getElementById('playLogList');
+            const clearBtn = document.getElementById('clearLogBtn');
+            const dict = I18N[currentLang];
 
             if (currentFilter === 'log') {
-                gamesGrid.classList.add('hidden');
-                clearLogBtn.classList.toggle('hidden', PLAY_LOG.length === 0);
-                sectionTitle.textContent = currentLang === 'ne' ? 'खेल लग' : 'Game Log';
-
-                const q = searchQuery.toLowerCase().trim();
-                const entries = PLAY_LOG.filter(item => !q || item.gameTitle.toLowerCase().includes(q) || item.outcome.toLowerCase().includes(q));
-                gameCountLabel.textContent = `${entries.length} ${entries.length === 1 ? 'match' : 'matches'}`;
-
-                if (entries.length === 0) {
-                    playLogList.classList.add('hidden');
-                    playLogList.innerHTML = '';
-                    document.getElementById('emptyTitle').textContent = 'No games logged yet';
-                    document.getElementById('emptySubtitle').textContent = 'Play a match to record a win, loss, or draw here.';
-                    emptyState.classList.remove('hidden');
-                    return;
-                }
-
-                emptyState.classList.add('hidden');
-                playLogList.classList.remove('hidden');
-
-                const badgeStyle = {
-                    won: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-                    lost: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
-                    drew: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                };
-                const outcomeLabel = { won: 'Win', lost: 'Loss', drew: 'Draw' };
-
-                playLogList.innerHTML = entries.map(entry => {
-                    const gMeta = GAMES.find(g => g.id === entry.gameId);
-                    return `
-                        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-kames-900 border border-slate-200/80 dark:border-slate-800">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-xl ${gMeta ? `${gMeta.accentBg} ${gMeta.accentText}` : 'bg-slate-100 dark:bg-slate-800'} flex items-center justify-center text-lg shrink-0">
-                                    <i class="${gMeta ? gMeta.icon : 'ph ph-game-controller'}"></i>
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="font-display font-bold text-sm text-slate-900 dark:text-white truncate">${entry.gameTitle}</p>
-                                    <p class="text-[11px] text-slate-400">${entry.mode} • ${entry.time}</p>
-                                </div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 ${badgeStyle[entry.outcome] || badgeStyle.drew}">
-                                ${outcomeLabel[entry.outcome] || 'Draw'}
-                            </span>
+                grid.classList.add('hidden');
+                logList.classList.remove('hidden');
+                clearBtn.classList.toggle('hidden', PLAY_LOG.length === 0);
+                document.getElementById('sectionTitle').textContent = dict.log;
+                document.getElementById('gameCountLabel').textContent = `${PLAY_LOG.length} matches`;
+                logList.innerHTML = PLAY_LOG.length ? PLAY_LOG.map(item => `
+                    <div class="p-4 rounded-2xl bg-white dark:bg-kames-900 border border-stone-200 dark:border-slate-800 flex items-center justify-between">
+                        <div>
+                            <p class="font-display font-bold text-sm">${item.gameTitle}</p>
+                            <p class="text-xs text-slate-400">${item.mode} • ${item.time}</p>
                         </div>
-                    `;
-                }).join('');
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${item.outcome === 'won' ? 'bg-emerald-500/15 text-emerald-600' : item.outcome === 'lost' ? 'bg-rose-500/15 text-rose-600' : 'bg-amber-500/15 text-amber-600'}">
+                            ${item.outcome.toUpperCase()}
+                        </span>
+                    </div>
+                `).join('') : '<p class="text-sm text-slate-400 py-8 text-center">No matches logged yet. Play any game to record results!</p>';
                 return;
             }
 
-            playLogList.classList.add('hidden');
-            clearLogBtn.classList.add('hidden');
-            gamesGrid.classList.remove('hidden');
+            logList.classList.add('hidden');
+            clearBtn.classList.add('hidden');
+            grid.classList.remove('hidden');
 
-            const filtered = GAMES.filter(game => {
-                const matchesCategory =
-                    currentFilter === 'all' ||
-                    (currentFilter === 'favorites' && game.favorite) ||
-                    (currentFilter === 'traditional' && (game.category === 'traditional' || game.id === 'chungi')) ||
-                    game.category === currentFilter;
+            const filtered = GAMES.filter(g => currentFilter === 'all' || g.category === currentFilter);
+            document.getElementById('sectionTitle').textContent = currentFilter === 'all' ? dict.allGames : dict[currentFilter] || 'Games';
+            document.getElementById('gameCountLabel').textContent = `${filtered.length} titles`;
 
-                const q = searchQuery.toLowerCase().trim();
-                const matchesSearch = !q ||
-                    game.title.toLowerCase().includes(q) ||
-                    game.neTitle.includes(q) ||
-                    game.subtitle.toLowerCase().includes(q) ||
-                    game.categoryLabel.toLowerCase().includes(q);
-
-                return matchesCategory && matchesSearch;
-            });
-
-            sectionTitle.textContent = searchQuery ? `Results for "${searchQuery}"` : (I18N[currentLang]?.[`nav${currentFilter[0].toUpperCase()}${currentFilter.slice(1)}`] || 'All Games');
-            gameCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'title' : 'titles'}`;
-
-            if (filtered.length === 0) {
-                gamesGrid.innerHTML = '';
-                document.getElementById('emptyTitle').textContent = 'No games found';
-                document.getElementById('emptySubtitle').textContent = 'Try clearing your search or switching tabs.';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            gamesGrid.innerHTML = filtered.map(game => `
-                <article onclick="launchGame('${game.id}')"
-                    class="game-card group cursor-pointer rounded-3xl p-4 bg-white dark:bg-kames-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400/60 hover:shadow-lg flex flex-col justify-between min-h-[164px]">
+            grid.innerHTML = filtered.map(g => `
+                <article onclick="openModeModal('${g.id}')" class="game-card cursor-pointer rounded-3xl p-5 bg-white dark:bg-kames-900 border border-stone-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 shadow-sm flex flex-col justify-between min-h-[168px]">
                     <div class="flex items-start justify-between">
-                        <div class="w-12 h-12 rounded-2xl ${game.accentBg} ${game.accentText} flex items-center justify-center text-2xl transition-transform group-hover:scale-105">
-                            <i class="${game.icon}"></i>
+                        <div class="w-12 h-12 rounded-2xl ${g.accentBg} ${g.accentText} flex items-center justify-center text-2xl">
+                            <i class="${g.icon}"></i>
                         </div>
-                        <button onclick="toggleFavorite(event, '${game.id}')" aria-label="Save ${game.title}"
-                            class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                            <i class="${game.favorite ? 'ph-fill ph-heart text-rose-500' : 'ph ph-heart'} text-base"></i>
-                        </button>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${g.players}</span>
                     </div>
                     <div class="mt-4">
-                        <div class="flex items-baseline justify-between gap-2">
-                            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white truncate">${game.title}</h3>
-                            <span class="text-xs text-slate-400 shrink-0">${game.neTitle}</span>
-                        </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">${currentLang === 'ne' ? game.neSubtitle : game.subtitle}</p>
-                        <div class="flex items-center justify-between mt-2.5">
-                            <span class="text-[10px] font-semibold text-slate-400">${game.categoryLabel}</span>
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${game.players}</span>
-                        </div>
+                        <h3 class="font-display font-bold text-base">${currentLang === 'ne' ? g.titleNe : g.title}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${g.subtitle}</p>
+                        <p class="text-[11px] font-semibold text-slate-400 mt-2">${g.categoryLabel}</p>
                     </div>
                 </article>
             `).join('');
         }
 
-        function selectNavFilter(filterName) {
-            document.querySelectorAll('.nav-pill').forEach(p => {
-                const active = p.dataset.filter === filterName;
-                p.classList.toggle('active', active);
-                p.classList.toggle('bg-slate-900', active);
-                p.classList.toggle('text-white', active);
-                p.classList.toggle('dark:bg-white', active);
-                p.classList.toggle('dark:text-slate-900', active);
-                p.classList.toggle('font-semibold', active);
-                p.classList.toggle('bg-slate-100', !active);
-                p.classList.toggle('text-slate-600', !active);
-                p.classList.toggle('dark:bg-slate-800', !active);
-                p.classList.toggle('dark:text-slate-300', !active);
-                p.classList.toggle('font-medium', !active);
-                if (active) p.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-            });
-            currentFilter = filterName;
-            renderGames();
-        }
-
-        document.querySelectorAll('.nav-pill').forEach(pill => {
-            pill.addEventListener('click', () => selectNavFilter(pill.dataset.filter));
-        });
-
-        document.getElementById('searchToggleBtn').addEventListener('click', () => {
-            const box = document.getElementById('searchBarContainer');
-            const input = document.getElementById('searchInput');
-            box.classList.toggle('hidden');
-            if (!box.classList.contains('hidden')) input.focus();
-            else {
-                input.value = '';
-                searchQuery = '';
-                document.getElementById('clearSearchBtn').classList.add('hidden');
-                renderGames();
+        function setDemoTab(frame, tab) {
+            demoTabs[frame] = tab;
+            const activeCls = frame === 'mobile'
+                ? 'flex-1 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                : 'px-3 py-1 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900';
+            const idleCls = frame === 'mobile'
+                ? 'flex-1 py-1.5 rounded-lg text-slate-600 dark:text-slate-300'
+                : 'px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+            if (frame === 'mobile') {
+                document.getElementById('mTabGames').className = tab === 'games' ? activeCls : idleCls;
+                document.getElementById('mTabLog').className = tab === 'log' ? activeCls : idleCls;
+            } else {
+                document.getElementById('wTabGames').className = tab === 'games' ? activeCls : idleCls;
+                document.getElementById('wTabLog').className = tab === 'log' ? activeCls : idleCls;
             }
-        });
-
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            searchQuery = e.target.value;
-            document.getElementById('clearSearchBtn').classList.toggle('hidden', searchQuery.length === 0);
-            renderGames();
-        });
-
-        document.getElementById('clearSearchBtn').addEventListener('click', () => {
-            const input = document.getElementById('searchInput');
-            input.value = '';
-            searchQuery = '';
-            document.getElementById('clearSearchBtn').classList.add('hidden');
-            input.focus();
-            renderGames();
-        });
-
-        function toggleFavorite(event, id) {
-            event.stopPropagation();
-            const game = GAMES.find(g => g.id === id);
-            if (!game) return;
-            game.favorite = !game.favorite;
-            renderGames();
-            showToast(game.favorite ? `Saved ${game.title}` : `Removed ${game.title}`);
+            renderDemos();
         }
 
-        function resetFilters() {
-            searchQuery = '';
-            document.getElementById('searchInput').value = '';
-            document.getElementById('clearSearchBtn').classList.add('hidden');
-            document.getElementById('searchBarContainer').classList.add('hidden');
-            selectNavFilter('all');
-        }
-
-        function goToHomepage() {
-            closeModal();
-            exitGameStage();
-            resetFilters();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        const AudioFX = (() => {
-            let ctx = null;
-            function play(freq, type = 'sine', dur = 0.08, vol = 0.12) {
-                if (!soundEnabled) return;
-                try {
-                    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-                    if (ctx.state === 'suspended') ctx.resume();
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = type;
-                    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-                    gain.gain.setValueAtTime(vol, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start();
-                    osc.stop(ctx.currentTime + dur);
-                } catch (e) {}
+        function renderDemos() {
+            const mBody = document.getElementById('mobileDemoBody');
+            const wBody = document.getElementById('winDemoBody');
+            if (demoTabs.mobile === 'games') {
+                mBody.innerHTML = GAMES.slice(0, 4).map(g => `
+                    <button onclick="openModeModal('${g.id}')" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 flex items-center justify-between font-semibold">
+                        <span>${g.title}</span><span class="text-[10px] text-slate-400">${g.players}</span>
+                    </button>
+                `).join('');
+            } else {
+                mBody.innerHTML = PLAY_LOG.slice(0, 4).map(l => `
+                    <div class="p-2 rounded-xl bg-stone-50 dark:bg-slate-800 flex justify-between">
+                        <span>${l.gameTitle}</span><b class="uppercase text-[10px]">${l.outcome}</b>
+                    </div>
+                `).join('') || '<p class="text-center text-slate-400 py-4">No matches yet</p>';
             }
-            return {
-                tap: () => play(520, 'sine', 0.06, 0.1),
-                capture: () => { play(320, 'triangle', 0.08, 0.15); setTimeout(() => play(640, 'triangle', 0.12, 0.15), 70); },
-                dice: () => play(260 + Math.random() * 240, 'square', 0.05, 0.08),
-                win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => play(f, 'triangle', 0.18, 0.14), i * 90)),
-                miss: () => play(180, 'sawtooth', 0.16, 0.1)
-            };
-        })();
-
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            document.getElementById('soundIcon').className = soundEnabled ? 'ph-bold ph-speaker-high text-sm' : 'ph-bold ph-speaker-slash text-sm text-rose-500';
-            showToast(soundEnabled ? 'Sound On' : 'Sound Muted');
-        }
-
-        const GAME_RULES = {
-            baghchal: 'Goats (20) place onto intersections first, then slide along lines. Tigers (4) capture goats by jumping over them onto an empty spot along a line.',
-            guccha: 'Pull back and release the white striker marble to hit colored marbles out of the ring. Knocking a marble out gives a bonus shot!',
-            chungi: 'Tap the Chungi to kick it upward! Supports Vs Bot or 2–4 Players Pass & Play.',
-            keshey: 'Bhutanese wrestling: hold the waist, keep your balance, throw your opponent.',
-            chess: 'Tap a piece to see legal moves. Includes castling, check detection, pawn promotion, and computer opponent.',
-            ludo: 'Roll 6 to bring a token out of your diamond base onto the arrow start square. Race all 4 tokens home to the center triangle.',
-            tictactoe: 'Align 3 marks in a row, column, or diagonal. Supports Vs Bot or 2P Pass & Play.'
-        };
-
-        function toggleRulesOverlay() {
-            document.getElementById('rulesOverlay').classList.toggle('hidden');
-        }
-
-        function resetModalStep() {
-            document.getElementById('modeSelectStep').classList.remove('hidden');
-            document.getElementById('playerCountStep').classList.add('hidden');
-        }
-
-        function handlePassAndPlayClick() {
-            if (!activeGame) return;
-            const maxP = activeGame.maxPlayers || 2;
-            if (maxP <= 2) {
-                confirmStartGame('pass', 2);
-                return;
+            if (demoTabs.win === 'games') {
+                wBody.innerHTML = GAMES.map(g => `
+                    <button onclick="openModeModal('${g.id}')" class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-left hover:border-slate-400 transition-colors">
+                        <p class="font-bold truncate">${g.title}</p>
+                        <p class="text-[10px] text-slate-400">${g.players}</p>
+                    </button>
+                `).join('');
+            } else {
+                wBody.innerHTML = PLAY_LOG.slice(0, 8).map(l => `
+                    <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700">
+                        <p class="font-bold truncate">${l.gameTitle}</p>
+                        <p class="text-[10px] text-slate-400">${l.outcome.toUpperCase()} • ${l.mode}</p>
+                    </div>
+                `).join('') || '<p class="col-span-full text-center text-slate-400 py-6">No matches logged yet</p>';
             }
-            document.getElementById('modeSelectStep').classList.add('hidden');
-            const countStep = document.getElementById('playerCountStep');
-            const btnGrid = document.getElementById('playerCountButtons');
-            const counts = [];
-            for (let n = 2; n <= maxP; n++) counts.push(n);
-            btnGrid.innerHTML = counts.map(n => `
-                <button onclick="confirmStartGame('pass', ${n})" class="py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-opacity">
-                    ${n} Players
-                </button>
-            `).join('');
-            countStep.classList.remove('hidden');
         }
 
-        function launchGame(id) {
-            const game = GAMES.find(g => g.id === id);
-            if (!game) return;
-            activeGame = game;
-            resetModalStep();
-
-            const modal = document.getElementById('launchModal');
-            const iconBox = document.getElementById('modalIconBox');
-            iconBox.className = `w-14 h-14 rounded-2xl flex items-center justify-center text-2xl ${game.accentBg} ${game.accentText}`;
-            iconBox.innerHTML = `<i class="${game.icon}"></i>`;
-
-            document.getElementById('modalCategory').textContent = game.categoryLabel;
-            document.getElementById('modalTitle').textContent = `${game.title} (${game.neTitle})`;
-            document.getElementById('modalFile').textContent = game.file;
-            document.getElementById('modalDesc').textContent = game.description;
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        // =========================================================
+        // 3. MODE MODAL & STAGE
+        // =========================================================
+        function openModeModal(id) {
+            const g = GAMES.find(x => x.id === id);
+            if (!g) return;
+            activeGame = g;
+            document.getElementById('modalCat').textContent = g.categoryLabel;
+            document.getElementById('modalTitle').textContent = currentLang === 'ne' ? g.titleNe : g.title;
+            document.getElementById('modalDesc').textContent = g.description;
+            const btns = document.getElementById('modalButtons');
+            btns.innerHTML = '';
+            const btn = 'w-full py-2.5 rounded-xl text-xs font-bold ';
+            if (g.modes.includes('solo')) {
+                btns.innerHTML += `<button onclick="startGame('${g.id}', 'solo', 2)" class="${btn}bg-slate-900 dark:bg-white text-white dark:text-slate-900">Play vs Bot</button>`;
+            }
+            // pass & play: carrom is 2 players or 4 (teams); the other multi-player games take 2 up to maxPlayers
+            const counts = g.id === 'carrom' ? [2, 4] : Array.from({ length: (g.maxPlayers || 2) - 1 }, (_, i) => i + 2);
+            for (const n of counts) {
+                const label = n === 2 ? '2 Players (Pass & Play)' : (g.id === 'carrom' ? '4 Players (Teams: P1+P3 vs P2+P4)' : `${n} Players (Pass & Play)`);
+                const cls = n === 4 && g.id === 'carrom' ? 'bg-amber-500 text-white' : 'bg-stone-100 dark:bg-slate-800 text-slate-900 dark:text-white';
+                btns.innerHTML += `<button onclick="startGame('${g.id}', 'pass', ${n})" class="${btn}${cls}">${label}</button>`;
+            }
+            document.getElementById('modeModal').classList.remove('hidden');
+            document.getElementById('modeModal').classList.add('flex');
         }
 
-        function closeModal() {
-            const modal = document.getElementById('launchModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        function closeModeModal() {
+            const m = document.getElementById('modeModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
         }
 
-        function confirmStartGame(mode, playerCount = 2) {
-            if (!activeGame) return;
+        function startGame(id, mode, playerCount) {
+            closeModeModal();
             currentMode = mode;
             currentPlayerCount = playerCount;
-            closeModal();
-
+            const g = GAMES.find(x => x.id === id);
+            document.getElementById('stageTitle').textContent = currentLang === 'ne' ? g.titleNe : g.title;
+            document.getElementById('stageMode').textContent = mode === 'solo' ? 'Vs Bot' : `${playerCount} Players`;
             const stage = document.getElementById('gameStage');
-            document.getElementById('stageTitle').textContent = activeGame.title;
-            document.getElementById('stageMode').textContent = mode === 'solo' ? 'Vs Bot' : `${playerCount}P Pass & Play`;
-            document.getElementById('rulesText').textContent = GAME_RULES[activeGame.id] || activeGame.description;
-            document.getElementById('rulesOverlay').classList.add('hidden');
             stage.classList.remove('hidden');
             stage.classList.add('flex');
-
-            startPlayableGame(activeGame.id, mode, playerCount);
+            const c = document.getElementById('stageContent');
+            c.scrollTop = 0;
+            stopGame();
+            document.getElementById('rulesText').textContent = GAME_RULES[id] || g.description;
+            document.getElementById('rulesOverlay').classList.add('hidden');
+            if (id === 'carrom') initCarrom(c, mode, playerCount);
+            else if (id === 'tictactoe') initTicTacToe(c, mode);
+            else if (id === 'baghchal') initBaghchal(c, mode);
+            else if (id === 'guccha') initGuccha(c, mode, playerCount);
+            else if (id === 'chungi') initChungi(c, mode, playerCount);
+            else if (id === 'keshey') initKeshey(c, mode);
+            else if (id === 'ludo') initLudo(c, mode, playerCount);
+            else if (id === 'chess') initChess(c, mode);
         }
 
         function exitGameStage() {
             stopGame();
-            const stage = document.getElementById('gameStage');
-            stage.classList.add('hidden');
-            stage.classList.remove('flex');
+            const s = document.getElementById('gameStage');
+            s.classList.add('hidden'); s.classList.remove('flex');
         }
 
         function restartCurrentGame() {
-            if (!activeGame) return;
-            stopGame();
-            AudioFX.tap();
-            startPlayableGame(activeGame.id, currentMode, currentPlayerCount);
+            if (activeGame) startGame(activeGame.id, currentMode, currentPlayerCount);
         }
 
-        function startPlayableGame(id, mode, playerCount = 2) {
-            const container = document.getElementById('stageContent');
-            stopGame();
-            if (id === 'tictactoe') initTicTacToe(container, mode);
-            else if (id === 'baghchal') initBaghchal(container, mode);
-            else if (id === 'chungi') initChungi(container, mode, playerCount);
-            else if (id === 'guccha') initGuccha(container, mode, playerCount);
-            else if (id === 'keshey') initKeshey(container, mode);
-            else if (id === 'ludo') initLudo(container, mode, playerCount);
-            else if (id === 'chess') initChess(container, mode);
+        // =========================================================
+        // 4. CARROM BOARD (rules as in README: own colour only, Queen cover, fouls & dues)
+        // =========================================================
+        function initCarrom(container, mode, playerCount = 2) {
+            const totalPlayers = mode === 'solo' ? 2 : playerCount;
+            const names = mode === 'solo'
+                ? ['You (White)', 'Bot (Black)']
+                : (totalPlayers === 4 ? ['P1 (W)', 'P2 (B)', 'P3 (W)', 'P4 (B)'] : ['P1 (White)', 'P2 (Black)']);
+            const pTypes = totalPlayers === 4 ? ['white', 'black', 'white', 'black'] : ['white', 'black'];
+            // Seats around the board: bottom, right, top, left (4 players) or bottom, top (2 players)
+            const seats = totalPlayers === 4 ? ['bottom', 'right', 'top', 'left'] : ['bottom', 'top'];
+
+            const SIZE = 320, MARGIN = 18, POCKET_R = 17, cx = SIZE / 2, cy = SIZE / 2, BASE = 58;
+            const FRICTION = 0.968, SUBSTEPS = 3, STEP_MS = 1000 / 60;
+            const pockets = [
+                { x: MARGIN + 8, y: MARGIN + 8 },
+                { x: SIZE - MARGIN - 8, y: MARGIN + 8 },
+                { x: MARGIN + 8, y: SIZE - MARGIN - 8 },
+                { x: SIZE - MARGIN - 8, y: SIZE - MARGIN - 8 }
+            ];
+
+            // ---- pieces: queen in the middle, inner ring of 6, outer ring of 12 (9 white + 9 black) ----
+            const coins = [];
+            coins.push({ x: cx, y: cy, vx: 0, vy: 0, r: 8.5, m: 1, type: 'queen', out: false });
+            for (let i = 0; i < 6; i++) {
+                const a = (i * Math.PI * 2) / 6;
+                coins.push({ x: cx + Math.cos(a) * 19, y: cy + Math.sin(a) * 19, vx: 0, vy: 0, r: 8, m: 1, type: i % 2 === 0 ? 'white' : 'black', out: false });
+            }
+            for (let i = 0; i < 12; i++) {
+                const a = (i * Math.PI * 2) / 12 + 0.25;
+                coins.push({ x: cx + Math.cos(a) * 37, y: cy + Math.sin(a) * 37, vx: 0, vy: 0, r: 8, m: 1, type: i % 2 === 0 ? 'black' : 'white', out: false });
+            }
+            const queen = coins[0];
+            const striker = { x: cx, y: SIZE - BASE, vx: 0, vy: 0, r: 10.5, m: 1.5, out: false };
+
+            // ---- game state ----
+            let turn = 0, shotActive = false, over = false, animId = 0, lastT = 0, acc = 0;
+            let dragging = false, dragPos = null, sliding = false;
+            const scores = Array(totalPlayers).fill(0);
+            const kept = { white: [], black: [] };   // coins a side has pocketed and kept
+            const due = { white: 0, black: 0 };      // coins a side still owes after a foul
+            let queenState = 'board', queenColour = null;   // 'board' | 'pending' | 'covered'
+            let shot = { pocketed: [], striker: false, behind: false };
+
+            const gridStyle = `grid-template-columns: repeat(${totalPlayers}, minmax(0, 1fr))`;
+            container.innerHTML = `
+                <div class="w-full max-w-sm space-y-3 text-center">
+                    <div class="flex items-center justify-between px-1 text-xs font-bold flex-wrap gap-1.5">
+                        <span id="crTurn" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">${names[0]}</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${totalPlayers === 4 ? 'Teams: P1+P3 (White) vs P2+P4 (Black)' : 'White vs Black'}</span>
+                        <span id="crQueenStatus" class="text-[11px] text-rose-500 font-semibold">Queen: on board</span>
+                    </div>
+                    <div style="${gridStyle}" class="grid gap-1.5 text-[11px] font-bold">
+                        ${names.map((n, i) => `<div class="p-1.5 rounded-xl bg-white dark:bg-kames-900 border border-stone-200 dark:border-slate-800">${n}: <b id="crScore${i}">0</b></div>`).join('')}
+                    </div>
+                    <canvas id="carromCanvas" class="w-full aspect-square rounded-3xl shadow-xl border-4 border-amber-900 touch-none cursor-crosshair bg-amber-100"></canvas>
+                    <p id="crMsg" class="min-h-[2.5rem] text-xs font-semibold text-slate-600 dark:text-slate-300"></p>
+                    <div class="px-2 space-y-1">
+                        <label for="crSlider" class="text-[11px] font-semibold text-slate-500">Slide striker along your baseline (or drag the baseline bar)</label>
+                        <input id="crSlider" type="range" min="62" max="258" value="${cx}" class="w-full accent-amber-700">
+                    </div>
+                    <p class="text-[11px] text-slate-400">Pull back on the white striker and release to flick. Pocket your own colour; the red Queen needs a cover.</p>
+                </div>
+            `;
+
+            const canvas = document.getElementById('carromCanvas');
+            const ctx = canvas.getContext('2d');
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            canvas.width = SIZE * dpr; canvas.height = SIZE * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const slider = document.getElementById('crSlider');
+            const $ = (id) => document.getElementById(id);
+            const isBotTurn = () => mode === 'solo' && turn === 1;
+            const setMsg = (t) => { const el = $('crMsg'); if (el) el.textContent = t; };
+
+            function updateHud() {
+                scores.forEach((s, i) => { const el = $(`crScore${i}`); if (el) el.textContent = s; });
+                const colour = pTypes[turn];
+                $('crTurn').textContent = over ? 'Game over' : `${names[turn]}'s turn`;
+                $('crTurn').className = 'px-2.5 py-0.5 rounded-full ' + (colour === 'white' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900');
+                $('crQueenStatus').textContent = queenState === 'board' ? 'Queen: on board'
+                    : queenState === 'pending' ? 'Queen: cover it now!'
+                    : `Queen: covered (${queenColour})`;
+                slider.disabled = over || shotActive || isBotTurn();
+            }
+
+            function placeStriker() {
+                const v = Number(slider.value), seat = seats[turn];
+                if (seat === 'bottom') { striker.x = v; striker.y = SIZE - BASE; }
+                else if (seat === 'top') { striker.x = v; striker.y = BASE; }
+                else if (seat === 'right') { striker.x = SIZE - BASE; striker.y = v; }
+                else { striker.x = BASE; striker.y = v; }
+                striker.vx = 0; striker.vy = 0; striker.out = false;
+            }
+            // a coin lying behind the baseline of the player who is shooting (between the baseline and their wall)
+            function behindBaseline(c) {
+                const seat = seats[turn];
+                return seat === 'bottom' ? c.y > SIZE - BASE + 6 : seat === 'top' ? c.y < BASE - 6
+                     : seat === 'right' ? c.x > SIZE - BASE + 6 : c.x < BASE - 6;
+            }
+            const strikerBlocked = () => coins.some(c => !c.out && Math.hypot(c.x - striker.x, c.y - striker.y) < c.r + striker.r - 0.5);
+            // nearest baseline spot (to `pref`) where the striker does not touch a coin; null if none
+            function findClear(pref) {
+                for (let d = 0; d <= 200; d += 2) for (const sg of [1, -1]) {
+                    const v = pref + sg * d;
+                    if (v < 62 || v > 258) continue;
+                    slider.value = v; placeStriker();
+                    if (!strikerBlocked()) return v;
+                }
+                return null;
+            }
+            slider.oninput = () => { if (!shotActive && !over && !isBotTurn()) placeStriker(); };
+
+            // put a coin back at the centre on the nearest free spot (Queen first gets the exact centre)
+            function placeAtCentre(c) {
+                const cand = [[0, 0]];
+                for (let ring = 1; ring <= 5; ring++) {
+                    const rad = ring * 17, n = Math.round((2 * Math.PI * rad) / 17);
+                    for (let k = 0; k < n; k++) cand.push([Math.cos((k * 2 * Math.PI) / n) * rad, Math.sin((k * 2 * Math.PI) / n) * rad]);
+                }
+                for (const [dx, dy] of cand) {
+                    const x = cx + dx, y = cy + dy;
+                    if (coins.every(o => o === c || o.out || Math.hypot(o.x - x, o.y - y) >= o.r + c.r + 0.5)) {
+                        c.x = x; c.y = y; c.vx = 0; c.vy = 0; c.out = false; return;
+                    }
+                }
+                c.x = cx; c.y = cy; c.vx = 0; c.vy = 0; c.out = false;
+            }
+
+            // ---------- pointer input ----------
+            function getPt(e) {
+                const rect = canvas.getBoundingClientRect();
+                return { x: (e.clientX - rect.left) * (SIZE / rect.width), y: (e.clientY - rect.top) * (SIZE / rect.height) };
+            }
+            canvas.onpointerdown = (e) => {
+                if (shotActive || over || isBotTurn()) return;
+                const p = getPt(e);
+                if (Math.hypot(p.x - striker.x, p.y - striker.y) < 40) {
+                    dragging = true; dragPos = p;
+                    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+                    e.preventDefault();
+                } else {
+                    // press on your baseline bar and drag to slide the striker along it
+                    const seat = seats[turn], vert = seat === 'left' || seat === 'right';
+                    const across = vert ? p.x : p.y, base = seat === 'bottom' ? SIZE - BASE : seat === 'top' ? BASE : seat === 'right' ? SIZE - BASE : BASE;
+                    if (Math.abs(across - base) < 20) { sliding = true; slideTo(p); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); }
+                }
+            };
+            function slideTo(p) {
+                const seat = seats[turn], v = (seat === 'left' || seat === 'right') ? p.y : p.x;
+                slider.value = Math.max(62, Math.min(258, v)); placeStriker();
+            }
+            canvas.onpointermove = (e) => { if (dragging) dragPos = getPt(e); else if (sliding) slideTo(getPt(e)); };
+            canvas.onpointercancel = () => { dragging = false; sliding = false; dragPos = null; };
+            canvas.onpointerup = (e) => {
+                if (sliding) { sliding = false; return; }
+                if (!dragging) return;
+                dragging = false;
+                if (e && e.clientX !== undefined) dragPos = getPt(e);
+                const p = dragPos; dragPos = null;
+                if (!p) return;
+                const dx = striker.x - p.x, dy = striker.y - p.y, len = Math.hypot(dx, dy);
+                if (len < 10) return;                               // too small: not a shot
+                if (strikerBlocked()) { setMsg('The striker is touching a coin. Slide it to a clear spot on the baseline.'); AudioFX.miss(); return; }
+                fire(dx / len, dy / len, Math.min(16, len * 0.22));
+            };
+
+            function fire(ux, uy, speed) {
+                striker.vx = ux * speed; striker.vy = uy * speed;
+                shot = { pocketed: [], striker: false, behind: false };
+                shotActive = true; acc = 0;
+                setMsg('');
+                updateHud();
+                AudioFX.tap();
+            }
+
+            // ---------- bot (plays Black from the top baseline) ----------
+            function pathBlocked(x1, y1, x2, y2, ignore, rad) {
+                const vx = x2 - x1, vy = y2 - y1, l2 = vx * vx + vy * vy || 1;
+                for (const o of coins) {
+                    if (o.out || ignore.includes(o)) continue;
+                    let t = ((o.x - x1) * vx + (o.y - y1) * vy) / l2;
+                    t = Math.max(0, Math.min(1, t));
+                    if (Math.hypot(o.x - (x1 + vx * t), o.y - (y1 + vy * t)) < o.r + rad - 1) return true;
+                }
+                return false;
+            }
+            function botPlan() {
+                const colour = pTypes[turn];
+                const targets = coins.filter(c => !c.out && c.type === colour);
+                if (queenState === 'board' && kept[colour].length > 0) targets.push(queen);
+                let best = null;
+                for (const t of targets) for (const pk of pockets) {
+                    const pdx = pk.x - t.x, pdy = pk.y - t.y, pd = Math.hypot(pdx, pdy) || 1, ux = pdx / pd, uy = pdy / pd;
+                    const gx = t.x - ux * (t.r + striker.r), gy = t.y - uy * (t.r + striker.r);
+                    if (gx < MARGIN + striker.r || gx > SIZE - MARGIN - striker.r || gy < MARGIN + striker.r || gy > SIZE - MARGIN - striker.r) continue;
+                    if (pathBlocked(t.x, t.y, pk.x, pk.y, [t], t.r)) continue;
+                    for (let sx = 66; sx <= 254; sx += 8) {
+                        const sy = BASE, ax = gx - sx, ay = gy - sy, ad = Math.hypot(ax, ay);
+                        if (ad < 2) continue;
+                        const dx = ax / ad, dy = ay / ad, cut = dx * ux + dy * uy;
+                        if (cut < 0.4) continue;
+                        if (coins.some(o => !o.out && Math.hypot(o.x - sx, o.y - sy) < o.r + striker.r)) continue;
+                        if (pathBlocked(sx, sy, gx, gy, [t], striker.r)) continue;
+                        const cost = ad + pd * 0.8 + (1 - cut) * 80;
+                        if (!best || cost < best.cost) best = { cost, sx, dx, dy, ad, pd };
+                    }
+                }
+                if (best) {
+                    const err = (Math.random() - 0.5) * 0.07, c = Math.cos(err), s = Math.sin(err);
+                    return { sx: best.sx, dx: best.dx * c - best.dy * s, dy: best.dx * s + best.dy * c, speed: Math.min(16, 0.032 * (best.ad + 1.4 * best.pd) + 2) };
+                }
+                // no clean shot: hit a random own coin from the middle
+                const t = targets[Math.floor(Math.random() * targets.length)] || queen;
+                const sx = Math.max(66, Math.min(254, t.x));
+                const ax = t.x - sx, ay = t.y - BASE, ad = Math.hypot(ax, ay) || 1;
+                return { sx, dx: ax / ad, dy: ay / ad, speed: Math.min(14, 6 + ad * 0.02) };
+            }
+            function botTurn() {
+                if (over || !isBotTurn()) return;
+                // slide to a clear baseline spot, then shoot a moment later so the move can be followed
+                let plan = botPlan();
+                slider.value = plan.sx; placeStriker();
+                if (strikerBlocked()) {
+                    // coin lying on the baseline: the bot must use a clear spot, never shoot through it
+                    const v = findClear(plan.sx);
+                    if (v === null) { setMsg('Bot has no clear spot on its baseline: turn passes.'); endTurn(false); return; }
+                    const own = coins.filter(c => !c.out && c.type === pTypes[turn]), t = own[Math.floor(Math.random() * own.length)] || queen;
+                    const ax = t.x - striker.x, ay = t.y - striker.y, ad = Math.hypot(ax, ay) || 1;
+                    plan = { sx: v, dx: ax / ad, dy: ay / ad, speed: Math.min(14, 6 + ad * 0.02) };
+                }
+                setMsg('Bot is aiming...');
+                later(() => { if (!over && isBotTurn() && !shotActive) fire(plan.dx, plan.dy, plan.speed); }, 800);
+            }
+
+            // ---------- end of shot: apply the rules ----------
+            function endTurn(keep) {
+                if (!keep) turn = (turn + 1) % totalPlayers;
+                updateHud();
+                placeStriker();
+                if (strikerBlocked()) {
+                    // a coin is lying where the striker sits: move to the nearest clear spot, or pass if the baseline is full
+                    if (findClear(Number(slider.value)) !== null) { if (!isBotTurn()) setMsg('A coin is on your baseline, so the striker moved to a clear spot.'); }
+                    else { setMsg('No clear spot on that baseline: turn passes.'); turn = (turn + 1) % totalPlayers; updateHud(); placeStriker(); }
+                }
+                if (isBotTurn()) later(botTurn, 500);
+            }
+            function finishGame(colour) {
+                over = true;
+                const winnerName = totalPlayers === 4 ? `${colour === 'white' ? 'White' : 'Black'} team` : names[colour === 'white' ? 0 : 1];
+                AudioFX.win();
+                setMsg(`🏆 ${winnerName} wins Carrom!`);
+                showToast(`🏆 ${winnerName} wins!`);
+                recordBotOutcome('carrom', colour === 'white' ? 'won' : 'lost', mode);
+                updateHud();
+                $('crTurn').textContent = `${winnerName} wins!`;
+            }
+            function resolveShot() {
+                shotActive = false;
+                const colour = pTypes[turn], opp = colour === 'white' ? 'black' : 'white';
+                const pk = shot.pocketed;
+                const mine = pk.filter(c => c.type === colour);
+                const theirs = pk.filter(c => c.type === opp);
+                const queenIn = pk.includes(queen);
+                const coverAttempt = queenState === 'pending' && queenColour === colour;
+                const msgs = [];
+
+                // --- fouls ---
+                let foul = '';
+                if (shot.striker) foul = 'Foul: striker pocketed.';
+                else if (shot.behind) foul = 'Foul: you struck a coin lying behind your baseline.';
+                else if (theirs.length) foul = "Foul: you pocketed an opponent's coin.";
+                else if (mine.length && due[colour] === 0) {
+                    const left = coins.filter(c => !c.out && c.type === colour).length;
+                    if (left === 0 && queenState !== 'covered' && !queenIn && !coverAttempt) foul = 'Foul: last coin pocketed before the Queen was covered.';
+                }
+                if (foul) {
+                    AudioFX.miss();
+                    // everything pocketed in this shot goes back to the centre (Queen first)
+                    [...pk].sort((a, b) => (a === queen ? -1 : 0) - (b === queen ? -1 : 0)).forEach(placeAtCentre);
+                    if (coverAttempt) { placeAtCentre(queen); queenState = 'board'; queenColour = null; }
+                    const prev = kept[colour].pop();
+                    if (prev) { placeAtCentre(prev); scores[prev.by] = Math.max(0, scores[prev.by] - 1); foul += ' Your turn ends and one of your coins returns to the centre.'; }
+                    else { due[colour]++; foul += ' Your turn ends. You owe one coin: the next one you pocket goes back.'; }
+                    setMsg(foul); showToast('Foul!');
+                    endTurn(false);
+                    return;
+                }
+
+                // --- normal shot ---
+                const counted = [];
+                for (const c of mine) {
+                    if (due[colour] > 0) { due[colour]--; placeAtCentre(c); msgs.push('A coin you owed went back to the centre.'); }
+                    else counted.push(c);
+                }
+                let keep = counted.length > 0;
+                if (coverAttempt) {
+                    if (counted.length > 0) { queenState = 'covered'; scores[turn] += 3; msgs.push('Queen covered! +3'); AudioFX.capture(); }
+                    else { placeAtCentre(queen); queenState = 'board'; queenColour = null; keep = false; msgs.push('Queen not covered: it goes back to the centre.'); AudioFX.miss(); }
+                } else if (queenIn) {
+                    if (counted.length === 0 && kept[colour].length === 0) {
+                        placeAtCentre(queen); keep = false;
+                        msgs.push('The Queen can only be pocketed after one of your own coins. It goes back to the centre.');
+                    } else if (counted.length > 0) {
+                        queenState = 'covered'; queenColour = colour; scores[turn] += 3; keep = true;
+                        msgs.push('Queen pocketed and covered in the same shot! +3'); AudioFX.capture();
+                    } else {
+                        queenState = 'pending'; queenColour = colour; keep = true;
+                        msgs.push('Queen pocketed! Cover it now by pocketing one of your coins.'); AudioFX.capture();
+                    }
+                }
+                for (const c of counted) { c.by = turn; kept[colour].push(c); scores[turn] += 1; }
+                if (counted.length) msgs.push(`+${counted.length} coin${counted.length > 1 ? 's' : ''}. Shoot again!`);
+                if (!pk.length && !msgs.length) msgs.push('No coin pocketed. Next player.');
+                else if (!keep && !msgs.length) msgs.push('Turn passes.');
+                setMsg(msgs.join(' '));
+
+                // --- win: all own coins cleared after the Queen is covered ---
+                const left = coins.filter(c => !c.out && c.type === colour).length;
+                if (left === 0 && queenState === 'covered') { updateHud(); finishGame(colour); return; }
+                endTurn(keep);
+            }
+
+            // ---------- physics ----------
+            function physicsStep() {
+                const dt = 1 / SUBSTEPS, fr = Math.pow(FRICTION, dt);
+                const all = [striker, ...coins.filter(c => !c.out)];
+                for (const b of all) {
+                    if (b.out) continue;
+                    b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= fr; b.vy *= fr;
+                    const lo = MARGIN + b.r, hiX = SIZE - MARGIN - b.r;
+                    if (b.x < lo) { b.x = lo; if (b.vx < -1) AudioFX.hit(); b.vx *= -0.78; }
+                    if (b.x > hiX) { b.x = hiX; if (b.vx > 1) AudioFX.hit(); b.vx *= -0.78; }
+                    if (b.y < lo) { b.y = lo; if (b.vy < -1) AudioFX.hit(); b.vy *= -0.78; }
+                    if (b.y > hiX) { b.y = hiX; if (b.vy > 1) AudioFX.hit(); b.vy *= -0.78; }
+                    if (Math.hypot(b.vx, b.vy) < 0.06) { b.vx = 0; b.vy = 0; }
+                    for (const pk of pockets) {
+                        if (Math.hypot(b.x - pk.x, b.y - pk.y) < POCKET_R) {
+                            b.out = true; b.vx = 0; b.vy = 0;
+                            if (b === striker) shot.striker = true;
+                            else { shot.pocketed.push(b); AudioFX.pocket(); }
+                            break;
+                        }
+                    }
+                }
+                for (let i = 0; i < all.length; i++) {
+                    for (let j = i + 1; j < all.length; j++) {
+                        const a = all[i], b = all[j];
+                        if (a.out || b.out) continue;
+                        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r;
+                        if (d > 0 && d < min) {
+                            if ((a === striker && behindBaseline(b)) || (b === striker && behindBaseline(a))) shot.behind = true;
+                            const nx = dx / d, ny = dy / d, ov = min - d, ia = 1 / a.m, ib = 1 / b.m;
+                            a.x -= nx * ov * ia / (ia + ib); a.y -= ny * ov * ia / (ia + ib);
+                            b.x += nx * ov * ib / (ia + ib); b.y += ny * ov * ib / (ia + ib);
+                            const rvn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+                            if (rvn < 0) {
+                                const j2 = -(1 + 0.92) * rvn / (ia + ib);
+                                a.vx -= j2 * nx * ia; a.vy -= j2 * ny * ia; b.vx += j2 * nx * ib; b.vy += j2 * ny * ib;
+                                if (-rvn > 0.8) AudioFX.hit();
+                            }
+                        }
+                    }
+                }
+            }
+            const anyMoving = () => (!striker.out && (striker.vx || striker.vy)) || coins.some(c => !c.out && (c.vx || c.vy));
+
+            // ---------- drawing ----------
+            function drawBoard() {
+                ctx.fillStyle = '#78350f'; ctx.fillRect(0, 0, SIZE, SIZE);
+                ctx.fillStyle = '#fef3c7'; ctx.fillRect(MARGIN, MARGIN, SIZE - MARGIN * 2, SIZE - MARGIN * 2);
+                ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(139, 69, 19, 0.35)';
+                ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = 'rgba(139, 69, 19, 0.25)';
+                ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = 'rgba(190, 18, 60, 0.14)';
+                ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = 'rgba(190, 18, 60, 0.6)';
+                ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.stroke();
+
+                // diagonal arrows towards the pockets
+                const arrows = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+                ctx.strokeStyle = 'rgba(30, 41, 59, 0.38)'; ctx.lineWidth = 1.3;
+                for (const [sx, sy] of arrows) {
+                    const fx = cx + sx * 54, fy = cy + sy * 54, tx = cx + sx * (cx - MARGIN - 20), ty = cy + sy * (cy - MARGIN - 20);
+                    ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(tx, ty); ctx.stroke();
+                    const ang = Math.atan2(ty - fy, tx - fx);
+                    ctx.beginPath();
+                    ctx.moveTo(tx, ty); ctx.lineTo(tx - Math.cos(ang - 0.5) * 7, ty - Math.sin(ang - 0.5) * 7);
+                    ctx.moveTo(tx, ty); ctx.lineTo(tx - Math.cos(ang + 0.5) * 7, ty - Math.sin(ang + 0.5) * 7);
+                    ctx.stroke();
+                }
+
+                // the four baselines; the active player's one is highlighted
+                const active = seats[turn];
+                const lines = { top: [56, 52, SIZE - 112, 12], bottom: [56, SIZE - 64, SIZE - 112, 12], left: [52, 56, 12, SIZE - 112], right: [SIZE - 64, 56, 12, SIZE - 112] };
+                for (const s of ['top', 'bottom', 'left', 'right']) {
+                    if (totalPlayers === 2 && (s === 'left' || s === 'right')) { ctx.strokeStyle = 'rgba(139, 69, 19, 0.3)'; ctx.lineWidth = 1; }
+                    else if (s === active && !over) { ctx.strokeStyle = 'rgba(190, 18, 60, 0.75)'; ctx.lineWidth = 2; }
+                    else { ctx.strokeStyle = 'rgba(139, 69, 19, 0.55)'; ctx.lineWidth = 1.5; }
+                    ctx.strokeRect(...lines[s]);
+                }
+                for (const pk of pockets) {
+                    ctx.beginPath(); ctx.arc(pk.x, pk.y, POCKET_R, 0, Math.PI * 2);
+                    ctx.fillStyle = '#1c1917'; ctx.fill();
+                }
+            }
+            function drawPieces() {
+                for (const c of coins) {
+                    if (c.out) continue;
+                    ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                    ctx.fillStyle = c.type === 'queen' ? '#e11d48' : c.type === 'white' ? '#f8fafc' : '#1e293b';
+                    ctx.fill(); ctx.lineWidth = 1.4;
+                    ctx.strokeStyle = c.type === 'white' ? '#94a3b8' : c.type === 'queen' ? '#9f1239' : '#0f172a'; ctx.stroke();
+                    ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.55, 0, Math.PI * 2);
+                    ctx.lineWidth = 0.8; ctx.strokeStyle = c.type === 'black' ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.18)'; ctx.stroke();
+                }
+                if (dragging && dragPos) {
+                    const dx = striker.x - dragPos.x, dy = striker.y - dragPos.y, len = Math.hypot(dx, dy) || 1, show = Math.min(len, 72);
+                    ctx.beginPath(); ctx.setLineDash([5, 4]);
+                    ctx.moveTo(striker.x, striker.y); ctx.lineTo(striker.x + (dx / len) * show * 2.2, striker.y + (dy / len) * show * 2.2);
+                    ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
+                    ctx.beginPath(); ctx.moveTo(striker.x, striker.y); ctx.lineTo(dragPos.x, dragPos.y);
+                    ctx.strokeStyle = 'rgba(30,41,59,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+                }
+                if (!striker.out) {
+                    ctx.beginPath(); ctx.arc(striker.x, striker.y, striker.r, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff'; ctx.fill();
+                    ctx.lineWidth = 3; ctx.strokeStyle = (!shotActive && !over && strikerBlocked()) ? '#e11d48' : '#0f172a'; ctx.stroke();
+                }
+            }
+
+            function frame(ts) {
+                animId = requestAnimationFrame(frame);
+                if (!lastT) lastT = ts;
+                acc += Math.min(ts - lastT, 50); lastT = ts;
+                while (acc >= STEP_MS) {
+                    acc -= STEP_MS;
+                    if (shotActive) {
+                        for (let s = 0; s < SUBSTEPS; s++) physicsStep();
+                        if (!anyMoving()) { resolveShot(); break; }
+                    }
+                }
+                drawBoard(); drawPieces();
+            }
+            placeStriker(); updateHud();
+            animId = requestAnimationFrame(frame);
+            gameCleanupFn = () => cancelAnimationFrame(animId);
         }
 
         // Tic-Tac-Toe
@@ -1825,149 +1931,26 @@
             draw();
         }
 
-        // Online, Install & Demos
-        let deferredInstallPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
-
-        async function installFromBrowser() {
-            AudioFX.tap();
-            if (deferredInstallPrompt) {
-                deferredInstallPrompt.prompt();
-                const choice = await deferredInstallPrompt.userChoice;
-                deferredInstallPrompt = null;
-                showToast(choice.outcome === 'accepted' ? 'Kames installed!' : 'Install dismissed');
-            } else {
-                showToast('Browser menu → Install App / Add to Home Screen');
-            }
-        }
-
-        function handleDownloadAction(label) {
-            AudioFX.tap();
-            showToast(`Downloading ${label}...`);
-        }
-
-        function startOnlineRoom(gameId = 'baghchal') {
-            stopGame();
-            const targetGame = GAMES.find(g => g.id === gameId) || GAMES[0];
-            activeGame = targetGame;
-            closeModal();
-            AudioFX.tap();
-            let onlineTurn = 'You', onlineScores = { you: 0, opp: 0 };
-
-            const stage = document.getElementById('gameStage');
-            document.getElementById('stageTitle').textContent = `${targetGame.title} • Online Demo`;
-            document.getElementById('stageMode').textContent = 'Demo (no real opponent)';
-            document.getElementById('rulesText').textContent = 'This is a demo of online play. The rival is simulated on your device. Open the full board to play for real on one device.';
-            document.getElementById('rulesOverlay').classList.add('hidden');
-            stage.classList.remove('hidden'); stage.classList.add('flex');
-
-            const container = document.getElementById('stageContent');
-            container.innerHTML = `
-                <div class="w-full max-w-md rounded-3xl bg-slate-900 text-white p-5 space-y-4 shadow-xl">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-emerald-400">Demo: simulated rival</span>
-                        
-                    </div>
-                    <div class="flex justify-between text-xs font-bold">
-                        <span>You: <b id="olYouScore">0</b></span>
-                        <span id="olStatus" class="text-slate-300">Your Move</span>
-                        <span>Demo rival: <b id="olOppScore">0</b></span>
-                    </div>
-                    <div id="olFeed" class="h-36 rounded-2xl bg-white/5 p-3 overflow-y-auto space-y-1.5 text-xs">
-                        <div class="text-slate-300">Online play is not available yet. This <b>${targetGame.title}</b> preview has no real opponent.</div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="olPlayMoveBtn" class="py-2.5 rounded-xl bg-emerald-500 text-white text-xs font-bold">⚡ Make Move</button>
-                        <button id="enterOnlineBoardBtn" class="py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold">Open Full Board</button>
-                    </div>
-                </div>
-            `;
-            document.getElementById('olPlayMoveBtn').onclick = () => {
-                if (onlineTurn !== 'You') return;
-                onlineTurn = 'Rival'; onlineScores.you++;
-                document.getElementById('olYouScore').textContent = onlineScores.you;
-                document.getElementById('olStatus').textContent = 'Rival Responding...';
-                AudioFX.tap();
-                const feed = document.getElementById('olFeed');
-                feed.innerHTML += `<div class="text-emerald-300">• You played a move in ${targetGame.title}</div>`;
-                setTimeout(() => {
-                    onlineScores.opp += Math.random() > 0.35 ? 1 : 0;
-                    document.getElementById('olOppScore').textContent = onlineScores.opp;
-                    onlineTurn = 'You'; document.getElementById('olStatus').textContent = 'Your Move';
-                    AudioFX.capture();
-                    feed.innerHTML += `<div class="text-sky-300">• Simulated rival responded</div>`;
-                }, 600);
-            };
-            document.getElementById('enterOnlineBoardBtn').onclick = () => {
-                currentMode = 'pass'; currentPlayerCount = 2;
-                startPlayableGame(targetGame.id, 'pass', 2);
-            };
-        }
-
-        function openPlatformDemo(platform) {
-            stopGame();
-            AudioFX.tap();
-            const isMobile = platform === 'mobile';
-            const stage = document.getElementById('gameStage');
-            document.getElementById('stageTitle').textContent = isMobile ? 'Mobile Demo' : 'Windows Demo';
-            document.getElementById('stageMode').textContent = isMobile ? 'Full Mobile Frame' : 'Full Windows Frame';
-            document.getElementById('rulesText').textContent = isMobile ? 'Mobile Demo frame with quick game launchers and APK download.' : 'Windows Demo frame with desktop bar, quick game launchers, and EXE download.';
-            document.getElementById('rulesOverlay').classList.add('hidden');
-            stage.classList.remove('hidden'); stage.classList.add('flex');
-
-            const container = document.getElementById('stageContent');
-            if (isMobile) {
-                container.innerHTML = `
-                    <div class="w-full max-w-xs rounded-[2rem] border-4 border-slate-900 dark:border-slate-600 bg-white dark:bg-slate-900 p-4 shadow-2xl space-y-3">
-                        <div class="flex justify-between text-[10px] font-bold text-slate-400"><span>9:41</span><span>Android APK Demo</span><span>5G</span></div>
-                        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-                            <button onclick="launchGame('baghchal')" class="p-3 rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-left">🐅 Baghchal</button>
-                            <button onclick="launchGame('keshey')" class="p-3 rounded-2xl bg-violet-500/15 text-violet-700 dark:text-violet-300 text-left">🤼 Keshey</button>
-                            <button onclick="launchGame('chungi')" class="p-3 rounded-2xl bg-rose-500/15 text-rose-700 dark:text-rose-300 text-left">🪶 Chungi</button>
-                            <button onclick="launchGame('ludo')" class="p-3 rounded-2xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-left">🎲 Ludo</button>
-                        </div>
-                        <a href="https://github.com/kartproduction/kames/releases/latest/download/Kames.apk" download="Kames.apk" onclick="handleDownloadAction('Android APK')" class="block w-full py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold text-center">Download Android APK</a>
-                    </div>
-                `;
-            } else {
-                container.innerHTML = `
-                    <div class="w-full max-w-lg rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl overflow-hidden">
-                        <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs font-semibold">
-                            <span>Kames Desktop — Windows Demo</span>
-                            <span class="text-slate-400">— □ ×</span>
-                        </div>
-                        <div class="p-4 space-y-3">
-                            <div class="grid grid-cols-3 gap-2 text-xs font-bold">
-                                <button onclick="launchGame('chess')" class="p-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900">♔ Chess</button>
-                                <button onclick="launchGame('guccha')" class="p-3 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">⚪ Guccha</button>
-                                <button onclick="launchGame('tictactoe')" class="p-3 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300"># Tic-Tac-Toe</button>
-                            </div>
-                            <a href="https://github.com/kartproduction/kames/releases/latest/download/Kames-Windows.exe" download="Kames-Windows.exe" onclick="handleDownloadAction('Windows App')" class="block w-full py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold text-center">Download Windows App (.EXE)</a>
-                        </div>
-                    </div>
-                `;
-            }
-        }
-
-        let toastTimeout;
+        let toastTimer;
         function showToast(msg) {
-            const toast = document.getElementById('toast');
+            const t = document.getElementById('toast');
             document.getElementById('toastMessage').textContent = msg;
-            toast.classList.remove('opacity-0', 'translate-y-2');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); }, 2400);
+            t.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('opacity-0', 'translate-y-2'), 2400);
         }
 
-        document.getElementById('launchModal').addEventListener('click', (e) => { if (e.target.id === 'launchModal') closeModal(); });
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
             const isDark = document.documentElement.classList.toggle('dark');
             document.getElementById('themeIcon').className = isDark ? 'ph ph-sun text-lg text-amber-400' : 'ph ph-moon text-lg';
         });
 
-        applyLanguage();
+        document.getElementById('modeModal').addEventListener('click', (e) => { if (e.target.id === 'modeModal') closeModeModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModeModal(); });
+
+        renderGames();
+        renderDemos();
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
     </script>
-<script>
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-</script>
 </body>
 </html>
