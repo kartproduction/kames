@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#e11d48">
+    <meta name="theme-color" content="#0f172a">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icon-192.png">
     <title>Kames (कामेस) — Classic & Nepali Games</title>
@@ -35,7 +35,19 @@
             };
         }
     </script>
+    <script>
+        // Inside the installed app (Android, Windows, or an installed PWA) there is nothing to download or install
+        try {
+            var __cap = window.Capacitor;
+            if ((__cap && (__cap.isNativePlatform ? __cap.isNativePlatform() : true)) ||
+                matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches ||
+                navigator.standalone === true || /Electron/i.test(navigator.userAgent) || /[?&]app=1/.test(location.search)) {
+                document.documentElement.classList.add('in-app');
+            }
+        } catch (e) {}
+    </script>
     <style>
+        .in-app .web-only { display: none !important; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         * { -webkit-tap-highlight-color: transparent; }
@@ -138,7 +150,7 @@
         </section>
 
         <!-- Cross-Platform Downloads & Install Section -->
-        <section class="space-y-3">
+        <section class="space-y-3 web-only">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="p-5 rounded-3xl bg-white dark:bg-kames-900 border border-stone-200 dark:border-slate-800 flex items-center justify-between">
                     <div>
@@ -165,7 +177,7 @@
         </section>
 
         <!-- Interactive Side-by-Side Mobile & Windows Demos -->
-        <section class="space-y-4">
+        <section class="space-y-4 web-only">
             <h2 class="font-display font-bold text-lg text-slate-800 dark:text-slate-100">See Kames in the apps</h2>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <!-- Mobile Demo Frame -->
@@ -205,8 +217,8 @@
 
     <!-- Footer -->
     <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 border-t border-stone-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 space-y-1">
-        <p>© 2026 Kart Production. All rights reserved.</p>
-        <p class="text-[11px] text-slate-400">Offline-First PWA • Web • Android • Windows</p>
+        <p>© <span id="copyYear">2026</span> Kart Production. All rights reserved.</p>
+        <p class="text-[11px] text-slate-400 web-only">Offline-First PWA • Web • Android • Windows</p>
     </footer>
 
     <!-- Mode Selection Modal (Vs Bot / 2 Players / 4 Players) -->
@@ -222,6 +234,14 @@
                 </button>
             </div>
             <p id="modalDesc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div id="modalLevel" class="hidden space-y-1.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Bot level</p>
+                <div id="modalLevelBtns" class="grid grid-cols-3 gap-2"></div>
+            </div>
+            <div id="modalMarbles" class="hidden space-y-1.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Marbles in the ring</p>
+                <div id="modalMarbleBtns" class="grid grid-cols-3 gap-2"></div>
+            </div>
             <div id="modalButtons" class="grid grid-cols-1 gap-2"></div>
         </div>
     </div>
@@ -257,6 +277,21 @@
         <div id="stageContent" class="flex-1 overflow-y-auto p-4 flex flex-col items-center"></div>
     </div>
 
+    <!-- Game over: play again? -->
+    <div id="gameOverModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-xs bg-white dark:bg-kames-900 rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-slate-800 text-center space-y-4">
+            <div>
+                <h3 id="goTitle" class="font-display font-bold text-2xl">Game over</h3>
+                <p id="goText" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="space-y-2">
+                <button id="goAgain" class="w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold">Play again</button>
+                <button id="goHome" class="w-full py-2.5 rounded-2xl bg-stone-100 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold">Back to games</button>
+                <button id="goBoard" class="text-[11px] font-semibold text-slate-400 underline">Look at the board</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
         <div class="px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl">
@@ -276,13 +311,57 @@
         let gameCleanupFn = null;
         let gameSession = 0;
         let soundEnabled = true;
+        // Bot level (Easy / Normal / Hard), chosen before a game against the bot and remembered
+        const LEVEL_NAMES = ['Easy', 'Normal', 'Hard'];
+        let botLevel = 1;
+        try { const l = localStorage.getItem('kames.level'); if (l !== null && +l >= 0 && +l <= 2) botLevel = +l; } catch (e) {}
+        function setBotLevel(i) {
+            botLevel = i;
+            try { localStorage.setItem('kames.level', i); } catch (e) {}
+            renderLevelRow();
+        }
+        // Guccha: how many marbles start in the ring (5, 10 or 15), chosen before the game and remembered
+        const MARBLE_CHOICES = [5, 10, 15];
+        let gucchaMarbles = 5;
+        try { const m = +localStorage.getItem('kames.guccha.marbles'); if (MARBLE_CHOICES.includes(m)) gucchaMarbles = m; } catch (e) {}
+        function setGucchaMarbles(n) {
+            gucchaMarbles = n;
+            try { localStorage.setItem('kames.guccha.marbles', n); } catch (e) {}
+            renderMarbleRow();
+        }
+        function renderMarbleRow() {
+            const row = document.getElementById('modalMarbleBtns');
+            if (!row) return;
+            row.innerHTML = MARBLE_CHOICES.map(n => `<button onclick="setGucchaMarbles(${n})" class="py-2 rounded-xl text-xs font-bold ${n === gucchaMarbles ? 'bg-rose-500 text-white' : 'bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${n}</button>`).join('');
+        }
+        function renderLevelRow() {
+            const row = document.getElementById('modalLevelBtns');
+            if (!row) return;
+            row.innerHTML = LEVEL_NAMES.map((n, i) => `<button onclick="setBotLevel(${i})" class="py-2 rounded-xl text-xs font-bold ${i === botLevel ? 'bg-rose-500 text-white' : 'bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${n}</button>`).join('');
+        }
+        // Game over popup: "Play again" (or whatever onAgain does), back to the games, or keep looking at the board
+        let goAgainFn = null;
+        function showGameOver(title, text, onAgain, delay = 900) {
+            later(() => {
+                goAgainFn = onAgain || restartCurrentGame;
+                document.getElementById('goTitle').textContent = title;
+                document.getElementById('goText').textContent = text || '';
+                const m = document.getElementById('gameOverModal');
+                m.classList.remove('hidden'); m.classList.add('flex');
+            }, delay);
+        }
+        function hideGameOver() {
+            const m = document.getElementById('gameOverModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
         // Runs fn later, but only if the same game is still on screen (stops bots acting after Exit / Restart).
         function later(fn, ms) { const s = gameSession; setTimeout(() => { if (s === gameSession) fn(); }, ms); }
         function stopGame() {
             gameSession++;
+            hideGameOver();
             if (gameCleanupFn) { gameCleanupFn(); gameCleanupFn = null; }
             const sc = document.getElementById('stageContent');
-            if (sc) { delete sc.dataset.bcDone; delete sc.dataset.gucchaDone; delete sc.dataset.ludoDone; delete sc.dataset.chessDone; }
+            if (sc) { delete sc.dataset.bcDone; delete sc.dataset.gucchaDone; delete sc.dataset.gucchaShown; delete sc.dataset.ludoDone; delete sc.dataset.chessDone; }
         }
         let demoTabs = { mobile: 'games', win: 'games' };
 
@@ -500,9 +579,9 @@
         const GAME_RULES = {
             carrom: 'Flick the striker from your baseline. Pocket only your own colour (white or black) and keep shooting while you do. The red Queen counts 3 but only after one of your own coins, and you must cover it with another of your coins on the next shot (or in the same shot), or it returns to the centre. Fouls (striker pocketed, an opponent coin pocketed, or striking a coin that lies behind your own baseline): your turn ends, coins pocketed that shot go back to the centre and one earlier coin of yours returns too (or you owe one). Pocketing your last coin before the Queen is covered is a foul. Win by clearing all your coins after the Queen is covered.',
             baghchal: 'Goats (20) are placed on the points first, then slide along the lines. Tigers (4) capture a goat by jumping over it onto an empty point along a line. Tigers win with 5 captures; goats win by trapping every tiger.',
-            guccha: 'Pull back and release the white striker marble to hit the coloured marbles out of the ring. Knocking a marble out gives you a bonus shot.',
-            chungi: 'Tap the Chungi to kick it upward and keep it in the air. Play Vs Bot or 2 to 4 players, passing the device.',
-            keshey: 'Bhutanese belt wrestling: hold the waist, keep your balance, then throw your opponent.',
+            guccha: 'Pull back and release the white striker marble to hit the coloured marbles out of the ring. Knocking a marble out gives you a bonus shot. Choose 5, 10 or 15 marbles before you start.',
+            chungi: 'Tap the Chungi to kick it upward and keep it in the air. Everyone gets 3 turns; the most kicks in total wins. Play Vs Bot or 2 to 4 players, passing the device.',
+            keshey: 'Belt wrestling: hold the waist, keep your balance, then throw your opponent. First to 3 throws wins the match.',
             chess: 'Tap a piece to see its legal moves. Includes castling, check detection, pawn promotion and a computer opponent.',
             ludo: 'Roll a 6 to bring a token out of your base. Race all 4 tokens home to the centre.',
             tictactoe: 'Line up 3 marks in a row, column or diagonal. Play Vs Bot or 2 players.'
@@ -691,6 +770,10 @@
             const btns = document.getElementById('modalButtons');
             btns.innerHTML = '';
             const btn = 'w-full py-2.5 rounded-xl text-xs font-bold ';
+            document.getElementById('modalLevel').classList.toggle('hidden', !g.modes.includes('solo'));
+            renderLevelRow();
+            document.getElementById('modalMarbles').classList.toggle('hidden', g.id !== 'guccha');
+            renderMarbleRow();
             if (g.modes.includes('solo')) {
                 btns.innerHTML += `<button onclick="startGame('${g.id}', 'solo', 2)" class="${btn}bg-slate-900 dark:bg-white text-white dark:text-slate-900">Play vs Bot</button>`;
             }
@@ -716,7 +799,7 @@
             currentPlayerCount = playerCount;
             const g = GAMES.find(x => x.id === id);
             document.getElementById('stageTitle').textContent = currentLang === 'ne' ? g.titleNe : g.title;
-            document.getElementById('stageMode').textContent = mode === 'solo' ? 'Vs Bot' : `${playerCount} Players`;
+            document.getElementById('stageMode').textContent = mode === 'solo' ? `Vs Bot · ${LEVEL_NAMES[botLevel]}` : `${playerCount} Players`;
             const stage = document.getElementById('gameStage');
             stage.classList.remove('hidden');
             stage.classList.add('flex');
@@ -953,9 +1036,9 @@
                         if (!best || cost < best.cost) best = { cost, sx, dx, dy, ad, pd };
                     }
                 }
-                if (best) {
-                    const err = (Math.random() - 0.5) * 0.07, c = Math.cos(err), s = Math.sin(err);
-                    return { sx: best.sx, dx: best.dx * c - best.dy * s, dy: best.dx * s + best.dy * c, speed: Math.min(16, 0.032 * (best.ad + 1.4 * best.pd) + 2) };
+                if (best && !(botLevel === 0 && Math.random() < 0.3)) {
+                    const err = (Math.random() - 0.5) * [0.26, 0.07, 0.016][botLevel], c = Math.cos(err), s = Math.sin(err);
+                    return { sx: best.sx, dx: best.dx * c - best.dy * s, dy: best.dx * s + best.dy * c, speed: Math.min(16, (0.032 * (best.ad + 1.4 * best.pd) + 2) * (botLevel === 0 ? 0.7 + Math.random() * 0.6 : 1)) };
                 }
                 // no clean shot: hit a random own coin from the middle
                 const t = targets[Math.floor(Math.random() * targets.length)] || queen;
@@ -1001,6 +1084,9 @@
                 recordBotOutcome('carrom', colour === 'white' ? 'won' : 'lost', mode);
                 updateHud();
                 $('crTurn').textContent = `${winnerName} wins!`;
+                const youWon = colour === 'white';
+                showGameOver(mode === 'solo' ? (youWon ? 'You win! 🏆' : 'Bot wins') : `${winnerName} wins! 🏆`,
+                    mode === 'solo' ? `Carrom vs Bot (${LEVEL_NAMES[botLevel]}).` : 'Well played, both sides.');
             }
             function resolveShot() {
                 shotActive = false;
@@ -1210,6 +1296,43 @@
                 return cells.includes('') ? null : 'Draw';
             }
 
+            function lineWinner(b) {
+                for (const [a, c, d] of wins) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+                return null;
+            }
+            function minimax(b, mark) {          // score for O: +1 O wins, -1 X wins, 0 draw
+                const w = lineWinner(b);
+                if (w) return w === 'O' ? 1 : -1;
+                const empty = b.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+                if (!empty.length) return 0;
+                let best = mark === 'O' ? -2 : 2;
+                for (const i of empty) {
+                    b[i] = mark;
+                    const v = minimax(b, mark === 'O' ? 'X' : 'O');
+                    b[i] = '';
+                    best = mark === 'O' ? Math.max(best, v) : Math.min(best, v);
+                }
+                return best;
+            }
+            function botMove() {
+                const empty = cells.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+                if (!empty.length) return -1;
+                const rnd = a => a[Math.floor(Math.random() * a.length)];
+                if (botLevel === 0) return rnd(empty);                         // easy: any square
+                if (botLevel === 2) {                                          // hard: never loses
+                    let bestV = -2, moves = [];
+                    for (const i of empty) {
+                        cells[i] = 'O'; const v = minimax(cells, 'X'); cells[i] = '';
+                        if (v > bestV) { bestV = v; moves = [i]; } else if (v === bestV) moves.push(i);
+                    }
+                    return rnd(moves);
+                }
+                let i = findBestMove('O');                                     // normal: win, block, centre, else any
+                if (i === -1) i = findBestMove('X');
+                if (i === -1 && !cells[4]) i = 4;
+                return i !== -1 ? i : rnd(empty);
+            }
+
             function findBestMove(mark) {
                 for (const [a, b, c] of wins) {
                     const line = [cells[a], cells[b], cells[c]];
@@ -1218,12 +1341,15 @@
                 return -1;
             }
 
+            function nextRound() { cells = Array(9).fill(''); turn = 'X'; over = false; winLine = []; AudioFX.tap(); hideGameOver(); render(); }
             function render() {
                 const res = checkWinner();
                 if (res && !over) {
                     over = true;
                     if (res === 'Draw') { scores.D++; recordBotOutcome('tictactoe', 'drew', mode); AudioFX.miss(); }
                     else { scores[res]++; recordBotOutcome('tictactoe', res === 'X' ? 'won' : 'lost', mode); AudioFX.win(); }
+                    const tally = `P1 ${scores.X} · Draws ${scores.D} · ${mode === 'solo' ? 'Bot' : 'P2'} ${scores.O}`;
+                    showGameOver(res === 'Draw' ? "It's a draw" : (mode === 'solo' ? (res === 'X' ? 'You win! 🏆' : 'Bot wins') : `Player ${res} wins! 🏆`), tally, nextRound, 700);
                 }
 
                 const statusText = over
@@ -1245,11 +1371,11 @@
                                 } ${v === 'X' ? 'text-rose-500' : 'text-sky-500'}">${v}</button>
                             `).join('')}
                         </div>
-                        ${over ? `<button id="tttNextBtn" class="w-full py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">Next Round</button>` : ''}
+                        ${over ? `<button id="tttNextBtn" class="w-full py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">Play again</button>` : ''}
                     </div>
                 `;
                 const nextBtn = document.getElementById('tttNextBtn');
-                if (nextBtn) nextBtn.onclick = () => { cells = Array(9).fill(''); turn = 'X'; over = false; winLine = []; AudioFX.tap(); render(); };
+                if (nextBtn) nextBtn.onclick = nextRound;
                 container.querySelectorAll('.ttt-cell').forEach(btn => {
                     btn.onclick = () => {
                         if (over || (mode === 'solo' && turn === 'O')) return;
@@ -1262,13 +1388,7 @@
                         if (mode === 'solo' && !over && turn === 'O') {
                             later(() => {
                                 if (over) return;
-                                let botIdx = findBestMove('O');
-                                if (botIdx === -1) botIdx = findBestMove('X');
-                                if (botIdx === -1 && !cells[4]) botIdx = 4;
-                                if (botIdx === -1) {
-                                    const empty = cells.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
-                                    if (empty.length) botIdx = empty[Math.floor(Math.random() * empty.length)];
-                                }
+                                const botIdx = botMove();
                                 if (botIdx !== -1 && !cells[botIdx]) {
                                     cells[botIdx] = 'O';
                                     AudioFX.tap();
@@ -1297,15 +1417,15 @@
                 return dirs.map(([dr, dc]) => [r + dr, c + dc]).filter(([nr, nc]) => nr >= 0 && nr < 5 && nc >= 0 && nc < 5).map(([nr, nc]) => nr * 5 + nc);
             }
 
-            function getValidTargets(from) {
+            function getValidTargets(from, bd = board) {
                 if (from === null) return [];
-                const piece = board[from], targets = [];
+                const piece = bd[from], targets = [];
                 for (const nb of getNeighbors(from)) {
-                    if (!board[nb]) targets.push({ to: nb, jump: null });
-                    else if (piece === 'T' && board[nb] === 'G') {
+                    if (!bd[nb]) targets.push({ to: nb, jump: null });
+                    else if (piece === 'T' && bd[nb] === 'G') {
                         const r1 = Math.floor(from / 5), c1 = from % 5, r2 = Math.floor(nb / 5), c2 = nb % 5;
                         const jr = r2 + (r2 - r1), jc = c2 + (c2 - c1);
-                        if (jr >= 0 && jr < 5 && jc >= 0 && jc < 5 && !board[jr * 5 + jc]) targets.push({ to: jr * 5 + jc, jump: nb });
+                        if (jr >= 0 && jr < 5 && jc >= 0 && jc < 5 && !bd[jr * 5 + jc]) targets.push({ to: jr * 5 + jc, jump: nb });
                     }
                 }
                 return targets;
@@ -1327,12 +1447,35 @@
 
             function botTigerMove() {
                 const tigers = board.map((v, i) => v === 'T' ? i : -1).filter(i => i !== -1);
-                let allMoves = [];
+                const allMoves = [];
                 for (const t of tigers) for (const m of getValidTargets(t)) allMoves.push({ from: t, ...m });
                 if (allMoves.length) {
+                    const rnd = a => a[Math.floor(Math.random() * a.length)];
                     const jumps = allMoves.filter(m => m.jump !== null);
-                    const pool = jumps.length ? jumps : allMoves;
-                    const pick = pool[Math.floor(Math.random() * pool.length)];
+                    let pick;
+                    if (botLevel === 0) {
+                        // easy: wanders about and only sometimes spots a capture
+                        pick = rnd(jumps.length && Math.random() < 0.4 ? jumps : allMoves);
+                    } else if (botLevel === 1) {
+                        pick = rnd(jumps.length ? jumps : allMoves);
+                    } else {
+                        // hard: look one move ahead: captures, room to move, threats on goats, never get trapped
+                        let bestScore = -1e9;
+                        for (const m of allMoves) {
+                            const b2 = board.slice();
+                            b2[m.to] = 'T'; b2[m.from] = ''; if (m.jump !== null) b2[m.jump] = '';
+                            let mobility = 0, threats = 0, trapped = 0, corners = 0;
+                            b2.forEach((v, i) => {
+                                if (v !== 'T') return;
+                                const ts = getValidTargets(i, b2);
+                                mobility += ts.length; threats += ts.filter(t => t.jump !== null).length;
+                                if (!ts.length) trapped++;
+                                if ([0, 4, 20, 24].includes(i)) corners++;
+                            });
+                            const sc = (m.jump !== null ? 100 : 0) + mobility + threats * 8 - trapped * 15 - corners * 3 + Math.random();
+                            if (sc > bestScore) { bestScore = sc; pick = m; }
+                        }
+                    }
                     tryMove(pick.from, pick.to);
                 }
                 turn = 'G';
@@ -1344,11 +1487,17 @@
                 let status = turn === 'G' ? (goatsLeft > 0 ? `Place Goat (${goatsLeft} left)` : 'Move a Goat') : (mode === 'solo' ? 'Bot Tiger Moving...' : 'Tiger Turn');
                 if (goatsWin) {
                     status = '🏆 Goats Win! All Tigers Trapped!';
-                    if (!container.dataset.bcDone) { container.dataset.bcDone = '1'; recordBotOutcome('baghchal', 'won', mode); AudioFX.win(); }
+                    if (!container.dataset.bcDone) {
+                        container.dataset.bcDone = '1'; recordBotOutcome('baghchal', 'won', mode); AudioFX.win();
+                        showGameOver(mode === 'solo' ? 'You win! 🏆' : 'Goats win! 🏆', 'All four tigers are trapped.');
+                    }
                 }
                 if (tigersWin) {
                     status = '🐅 Tigers Win! 5 Goats Captured!';
-                    if (!container.dataset.bcDone) { container.dataset.bcDone = '1'; recordBotOutcome('baghchal', 'lost', mode); AudioFX.win(); }
+                    if (!container.dataset.bcDone) {
+                        container.dataset.bcDone = '1'; recordBotOutcome('baghchal', 'lost', mode); AudioFX.win();
+                        showGameOver(mode === 'solo' ? 'Bot wins' : 'Tigers win! 🐅', 'Five goats were captured.');
+                    }
                 }
 
                 const validTargets = getValidTargets(selected).map(m => m.to);
@@ -1405,7 +1554,8 @@
             const totalPlayers = mode === 'solo' ? 2 : playerCount;
             const names = mode === 'solo' ? ['You', 'Bot'] : Array.from({ length: totalPlayers }, (_, i) => `P${i + 1}`);
             const colors = ['text-rose-500', 'text-sky-500', 'text-emerald-500', 'text-amber-500'];
-            let scores = Array(totalPlayers).fill(0), bestScores = Array(totalPlayers).fill(0);
+            let scores = Array(totalPlayers).fill(0), totals = Array(totalPlayers).fill(0), turnsPlayed = 0, botDecided = false;
+            const ROUNDS = 3;
             let activeIdx = 0, roundOver = false, x = 135, y = 110, vx = 0, vy = 0, rot = 0, animId;
 
             container.innerHTML = `
@@ -1419,27 +1569,75 @@
                         `).join('')}
                     </div>
                     <div class="flex justify-between items-center text-xs font-bold px-2">
-                        <span id="chungiTurnLabel" class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500">${names[0]}'s Turn</span>
+                        <span id="chungiTurnLabel" class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500">Round 1/3 · ${mode === 'solo' ? 'Your turn' : names[0] + "'s turn"}</span>
                         <span>Score: <b id="chungiScore" class="text-rose-500 text-sm">0</b></span>
                     </div>
-                    <div id="chungiArena" class="relative h-72 rounded-3xl bg-gradient-to-b from-sky-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden cursor-pointer select-none">
-                        <div class="absolute bottom-0 inset-x-0 h-6 bg-emerald-500/15 border-t border-emerald-500/30 flex items-center justify-center text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">GROUND</div>
-                        <div id="chungiBall" class="absolute w-14 h-14 -ml-7 -mt-7 rounded-full bg-rose-500 text-white flex items-center justify-center text-2xl shadow-lg border-2 border-white/60" style="left:135px; top:110px;">🪶</div>
+                    <div id="chungiArena" class="relative h-72 rounded-3xl border border-slate-200 dark:border-slate-700 overflow-hidden cursor-pointer select-none">
+                        <canvas id="chungiCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
                     </div>
                 </div>
             `;
             const arena = document.getElementById('chungiArena');
-            const ball = document.getElementById('chungiBall');
+            const cv = document.getElementById('chungiCanvas');
+            const cx = cv.getContext('2d');
+            const BANDS = ['#E8553D', '#F2B134', '#3DA5D9', '#6BBF59', '#C65BCF'];
+            const R = 24, GROUND = 268;   // drawn size of the chungi, top of the grass
+            let cw = 0, ch = 0;
+
+            function drawChungi(px, py, r, ang, lean) {
+                const dark = document.documentElement.classList.contains('dark');
+                cx.save(); cx.translate(px, py); cx.rotate(ang);
+                for (let i = 0; i < 14; i++) {
+                    const t = i / 14 * Math.PI * 2 + lean * 0.02, len = r * (0.85 + 0.15 * Math.sin(i * 2.3));
+                    cx.strokeStyle = BANDS[i % 5]; cx.lineWidth = r * 0.16; cx.lineCap = 'round';
+                    cx.beginPath(); cx.moveTo(0, 0);
+                    cx.quadraticCurveTo(Math.cos(t + 0.5) * len * 0.9, Math.sin(t + 0.5) * len * 0.9, Math.cos(t) * len, Math.sin(t) * len);
+                    cx.quadraticCurveTo(Math.cos(t - 0.45) * len * 0.7, Math.sin(t - 0.45) * len * 0.7, 0, 0);
+                    cx.stroke();
+                }
+                cx.fillStyle = dark ? '#EDEAF8' : '#201A33';
+                cx.beginPath(); cx.arc(0, 0, r * 0.16, 0, 7); cx.fill();
+                cx.restore();
+            }
+
+            function drawScene(px, py, ang, lean) {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = arena.clientWidth || 280, h = arena.clientHeight || 288;
+                if (w !== cw || h !== ch) { cw = w; ch = h; cv.width = w * dpr; cv.height = h * dpr; }
+                cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const dark = document.documentElement.classList.contains('dark');
+                const sky = cx.createLinearGradient(0, 0, 0, GROUND);
+                if (dark) { sky.addColorStop(0, '#17123A'); sky.addColorStop(1, '#4A2A55'); }
+                else { sky.addColorStop(0, '#FCE3C4'); sky.addColorStop(1, '#F6F0F5'); }
+                cx.fillStyle = sky; cx.fillRect(0, 0, w, h);
+                // Himalayan skyline
+                const pk = [[0, .78], [.12, .64], [.22, .72], [.36, .5], [.46, .66], [.58, .56], [.7, .7], [.82, .6], [.92, .72], [1, .66]];
+                cx.fillStyle = dark ? 'rgba(120,100,170,.35)' : 'rgba(140,120,170,.28)';
+                cx.beginPath(); cx.moveTo(0, GROUND);
+                pk.forEach(q => cx.lineTo(q[0] * w, q[1] * GROUND));
+                cx.lineTo(w, GROUND); cx.closePath(); cx.fill();
+                cx.fillStyle = dark ? 'rgba(230,225,250,.55)' : 'rgba(255,255,255,.8)';
+                [[.36, .5], [.58, .56], [.82, .6], [.12, .64]].forEach(q => {
+                    const mx = q[0] * w, my = q[1] * GROUND;
+                    cx.beginPath(); cx.moveTo(mx, my); cx.lineTo(mx - w * .035, my + GROUND * .05); cx.lineTo(mx + w * .035, my + GROUND * .05); cx.closePath(); cx.fill();
+                });
+                // ground
+                cx.fillStyle = dark ? '#3A2B52' : '#EAD2A4'; cx.fillRect(0, GROUND, w, h - GROUND);
+                cx.fillStyle = dark ? 'rgba(52,211,153,.8)' : 'rgba(5,150,105,.75)';
+                cx.font = '600 10px system-ui,sans-serif'; cx.textAlign = 'center';
+                cx.fillText('GROUND', w / 2, GROUND + 14);
+                // shadow
+                const near = Math.max(0, Math.min(1, 1 - (GROUND - py) / ch));
+                cx.fillStyle = dark ? 'rgba(0,0,0,.35)' : 'rgba(80,60,40,.22)';
+                cx.beginPath(); cx.ellipse(px, GROUND + 3, R * (0.5 + near * 0.7), R * 0.16, 0, 0, 7); cx.fill();
+                drawChungi(px, py, R, ang, lean);
+            }
 
             function kickChungi(tapX, tapY) {
                 const isLowSave = y > 205;
                 vy = isLowSave ? -9.6 : -8.0;
                 vx = Math.max(-4.8, Math.min(4.8, (x - tapX) * 0.14 + (Math.random() - 0.5) * 1.8));
                 scores[activeIdx] += isLowSave ? 2 : 1;
-                if (scores[activeIdx] > bestScores[activeIdx]) {
-                    bestScores[activeIdx] = scores[activeIdx];
-                    document.getElementById(`chungiBest${activeIdx}`).textContent = bestScores[activeIdx];
-                }
                 AudioFX.tap();
                 document.getElementById('chungiScore').textContent = scores[activeIdx];
             }
@@ -1455,23 +1653,33 @@
                 roundOver = true;
                 AudioFX.miss();
                 showToast(`${names[activeIdx]} scored ${scores[activeIdx]}!`);
-                if (mode === 'solo' && activeIdx === 1) {
-                    if (scores[0] > scores[1]) recordBotOutcome('chungi', 'won', mode);
-                    else if (scores[1] > scores[0]) recordBotOutcome('chungi', 'lost', mode);
-                    else recordBotOutcome('chungi', 'drew', mode);
-                }
+                totals[activeIdx] += scores[activeIdx];
+                document.getElementById(`chungiBest${activeIdx}`).textContent = totals[activeIdx];
+                turnsPlayed++;
+                if (turnsPlayed >= totalPlayers * ROUNDS) { finishChungi(); return; }
                 later(() => {
                     activeIdx = (activeIdx + 1) % totalPlayers;
-                    scores[activeIdx] = 0; x = 135; y = 100; vx = 0; vy = 0; roundOver = false;
+                    scores[activeIdx] = 0; x = 135; y = 100; vx = 0; vy = 0; roundOver = false; botDecided = false;
                     document.getElementById('chungiScore').textContent = 0;
-                    document.getElementById('chungiTurnLabel').textContent = `${names[activeIdx]}'s Turn`;
+                    document.getElementById('chungiTurnLabel').textContent = turnText();
                     for (let i = 0; i < totalPlayers; i++) {
                         document.getElementById(`chungiCard${i}`).className = `p-2 rounded-2xl border ${i === activeIdx ? 'bg-rose-500/10 border-rose-400' : 'bg-slate-100 dark:bg-slate-800 border-transparent'}`;
                     }
                 }, 700);
             }
 
-            let botTargetScore = 6 + Math.floor(Math.random() * 8);
+            function turnText() {
+                const who = mode === 'solo' ? (activeIdx === 0 ? 'Your turn' : "Bot's turn") : `${names[activeIdx]}'s turn`;
+                return `Round ${Math.floor(turnsPlayed / totalPlayers) + 1}/${ROUNDS} · ${who}`;
+            }
+            function finishChungi() {
+                const top = Math.max(...totals), winners = totals.map((t, i) => t === top ? i : -1).filter(i => i !== -1);
+                const tied = winners.length > 1;
+                if (mode === 'solo') recordBotOutcome('chungi', tied ? 'drew' : (winners[0] === 0 ? 'won' : 'lost'), mode);
+                AudioFX.win();
+                const tally = names.map((n, i) => `${n} ${totals[i]}`).join(' · ');
+                showGameOver(tied ? "It's a tie!" : (mode === 'solo' ? (winners[0] === 0 ? 'You win! 🏆' : 'Bot wins') : `${names[winners[0]]} wins! 🏆`), `Total kicks: ${tally}`);
+            }
             function loop() {
                 const w = arena.clientWidth || 280;
                 if (!roundOver) {
@@ -1479,18 +1687,23 @@
                     if (x < 28) { x = 28; vx = Math.abs(vx) * 0.8; }
                     if (x > w - 28) { x = w - 28; vx = -Math.abs(vx) * 0.8; }
                     if (y < 28) { y = 28; vy = Math.abs(vy) * 0.5; }
-                    if (mode === 'solo' && activeIdx === 1 && vy > 1.5 && y > 165 && scores[1] < botTargetScore) {
-                        kickChungi(x + (Math.random() - 0.5) * 16, y + 10);
+                    if (mode === 'solo' && activeIdx === 1) {
+                        // the bot decides once per fall; it slips more often the longer its turn runs (less on Hard)
+                        if (vy < 0) botDecided = false;
+                        else if (vy > 1.5 && y > 165 && !botDecided) {
+                            botDecided = true;
+                            const miss = Math.min([0.10, 0.04, 0.015][botLevel] + scores[1] * [0.016, 0.012, 0.008][botLevel], [0.5, 0.4, 0.3][botLevel]);
+                            if (Math.random() > miss) kickChungi(x + (Math.random() - 0.5) * 16, y + 10);
+                        }
                     }
-                    if (y > 250) {
-                        y = 250;
+                    if (y > 244) {
+                        y = 244;
                         if (scores[activeIdx] > 0 || (mode === 'solo' && activeIdx === 1)) {
-                            botTargetScore = 5 + Math.floor(Math.random() * 9);
                             nextPlayerTurn();
                         } else { vy = 0; vx = 0; }
                     }
                 }
-                ball.style.left = `${x}px`; ball.style.top = `${y}px`; ball.style.transform = `rotate(${rot}deg)`;
+                drawScene(x, y, rot * Math.PI / 180, vx);
                 animId = requestAnimationFrame(loop);
             }
             loop();
@@ -1517,13 +1730,21 @@
             const size = 300; canvas.width = size; canvas.height = size;
             const cx = size / 2, cy = size / 2 - 22, ringR = 72;
             let striker = { x: cx, y: size - 40, vx: 0, vy: 0, r: 11, homeX: cx, homeY: size - 40 };
-            let targets = [
-                { x: cx, y: cy, vx: 0, vy: 0, r: 10, color: '#10b981', out: false },
-                { x: cx - 22, y: cy - 14, vx: 0, vy: 0, r: 10, color: '#0ea5e9', out: false },
-                { x: cx + 22, y: cy - 14, vx: 0, vy: 0, r: 10, color: '#f59e0b', out: false },
-                { x: cx - 18, y: cy + 18, vx: 0, vy: 0, r: 10, color: '#e11d48', out: false },
-                { x: cx + 18, y: cy + 18, vx: 0, vy: 0, r: 10, color: '#8b5cf6', out: false }
-            ];
+            const MCOL = ['#10b981', '#0ea5e9', '#f59e0b', '#e11d48', '#8b5cf6'];
+            const TR = 10;
+            // 5 = a small cluster, 10 = triangle of 4 rows, 15 = triangle of 5 rows (all fit inside the ring)
+            let layout;
+            if (gucchaMarbles === 10 || gucchaMarbles === 15) {
+                const rows = gucchaMarbles === 10 ? 4 : 5, gap = TR * 2.12;
+                layout = [];
+                for (let row = 0; row < rows; row++) {
+                    const n = rows - row;
+                    for (let k = 0; k < n; k++) layout.push([(k - (n - 1) / 2) * gap, (row - (rows - 1) / 2) * gap * 0.866]);
+                }
+            } else {
+                layout = [[0, 0], [-22, -14], [22, -14], [-18, 18], [18, 18]];
+            }
+            let targets = layout.map((o, i) => ({ x: cx + o[0], y: cy + o[1], vx: 0, vy: 0, r: TR, color: MCOL[i % MCOL.length], out: false }));
             let dragging = false, dragPos = null, animId, turn = 0, scores = Array(totalPlayers).fill(0), shotInProgress = false, scoredThisShot = false;
 
             function getPt(e) {
@@ -1536,8 +1757,13 @@
             canvas.onpointerdown = (e) => {
                 if (shotInProgress || (mode === 'solo' && turn === 1)) return;
                 const p = getPt(e);
-                if (Math.hypot(p.x - striker.x, p.y - striker.y) < 42) { dragging = true; dragPos = p; }
+                if (Math.hypot(p.x - striker.x, p.y - striker.y) < 42) {
+                    dragging = true; dragPos = p;
+                    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+                    e.preventDefault();
+                }
             };
+            canvas.onpointercancel = () => { dragging = false; dragPos = null; };
             canvas.onpointermove = (e) => { if (dragging) dragPos = getPt(e); };
             canvas.onpointerup = () => {
                 if (!dragging || !dragPos) return;
@@ -1550,17 +1776,28 @@
             function botShoot() {
                 const active = targets.filter(t => !t.out);
                 if (!active.length) return;
-                const pick = active[Math.floor(Math.random() * active.length)];
-                const dx = pick.x - striker.x + (Math.random() - 0.5) * 14, dy = pick.y - striker.y, dist = Math.hypot(dx, dy);
-                striker.vx = (dx / dist) * 12.5; striker.vy = (dy / dist) * 12.5;
+                // hard goes for the marble closest to the edge of the ring; easy and normal pick any
+                const pick = botLevel === 2
+                    ? active.reduce((a, b) => Math.hypot(b.x - cx, b.y - cy) > Math.hypot(a.x - cx, a.y - cy) ? b : a)
+                    : active[Math.floor(Math.random() * active.length)];
+                const wobble = [70, 14, 6][botLevel], speed = [9.5, 12.5, 13.5][botLevel];
+                const dx = pick.x - striker.x + (Math.random() - 0.5) * wobble, dy = pick.y - striker.y + (botLevel === 0 ? (Math.random() - 0.5) * wobble : 0), dist = Math.hypot(dx, dy) || 1;
+                striker.vx = (dx / dist) * speed; striker.vy = (dy / dist) * speed;
                 shotInProgress = true; scoredThisShot = false; AudioFX.tap();
             }
 
-            function step() {
-                ctx.clearRect(0, 0, size, size);
-                ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
-
+            let gameEnded = false, lastT = 0, acc = 0;
+            function step(t) {
+                // physics runs at a fixed 60 steps a second so 90/120 Hz screens don't play faster
+                if (!lastT) lastT = t || performance.now();
+                acc += Math.min(100, (t || performance.now()) - lastT); lastT = t || performance.now();
+                let n = 0;
+                while (acc >= 1000 / 60 && n < 5) { acc -= 1000 / 60; n++; if (!gameEnded) tick(); }
+                if (n === 5) acc = 0;
+                render();
+                animId = requestAnimationFrame(step);
+            }
+            function tick() {
                 const all = [striker, ...targets.filter(t => !t.out)];
                 let anyMoving = false;
                 for (const b of all) {
@@ -1578,8 +1815,10 @@
                             const nx = dx / dist, ny = dy / dist, overlap = (a.r + b.r - dist) / 2;
                             a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
                             const p = (a.vx * nx + a.vy * ny - b.vx * nx - b.vy * ny);
-                            a.vx -= p * nx; a.vy -= p * ny; b.vx += p * nx; b.vy += p * ny;
-                            AudioFX.tap();
+                            if (p > 0) { // only when closing in, otherwise marbles pull back together
+                                a.vx -= p * nx; a.vy -= p * ny; b.vx += p * nx; b.vy += p * ny;
+                                if (p > 0.6) AudioFX.tap();
+                            }
                         }
                     }
                 }
@@ -1588,21 +1827,34 @@
                         t.out = true; scores[turn]++; scoredThisShot = true; AudioFX.capture();
                         document.getElementById(`gucchaP${turn}`).textContent = scores[turn];
                     }
-                    if (!t.out) { ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fillStyle = t.color; ctx.fill(); }
                 }
                 if (targets.every(t => t.out)) {
+                    gameEnded = true;
                     const maxS = Math.max(...scores), winIdx = scores.indexOf(maxS);
                     if (!container.dataset.gucchaDone) {
                         container.dataset.gucchaDone = '1';
                         if (scores.filter(s => s === maxS).length > 1) recordBotOutcome('guccha', 'drew', mode);
                         else recordBotOutcome('guccha', winIdx === 0 ? 'won' : 'lost', mode);
                     }
-                    document.getElementById('gucchaTurn').textContent = `${names[winIdx]} Wins!`;
+                    const tied = scores.filter(sc => sc === maxS).length > 1;
+                    document.getElementById('gucchaTurn').textContent = tied ? "It's a tie!" : `${names[winIdx]} Wins!`;
+                    if (!container.dataset.gucchaShown) {
+                        container.dataset.gucchaShown = '1';
+                        showGameOver(tied ? "It's a tie!" : (mode === 'solo' ? (winIdx === 0 ? 'You win! 🏆' : 'Bot wins') : `${names[winIdx]} wins! 🏆`), names.map((n, i) => `${n} ${scores[i]}`).join(' · '));
+                    }
                 } else if (shotInProgress && !anyMoving) {
                     shotInProgress = false; striker.x = striker.homeX; striker.y = striker.homeY;
                     if (!scoredThisShot) turn = (turn + 1) % totalPlayers;
                     document.getElementById('gucchaTurn').textContent = mode === 'solo' && turn === 1 ? 'Bot Aiming...' : `${names[turn]} Flick`;
                     if (mode === 'solo' && turn === 1) later(botShoot, 500);
+                }
+            }
+            function render() {
+                ctx.clearRect(0, 0, size, size);
+                ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
+                for (const t of targets) {
+                    if (!t.out) { ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fillStyle = t.color; ctx.fill(); }
                 }
                 if (dragging && dragPos) {
                     ctx.beginPath(); ctx.moveTo(striker.x, striker.y);
@@ -1611,9 +1863,8 @@
                 }
                 ctx.beginPath(); ctx.arc(striker.x, striker.y, striker.r, 0, Math.PI * 2);
                 ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = pColors[turn]; ctx.stroke();
-                animId = requestAnimationFrame(step);
             }
-            step();
+            animId = requestAnimationFrame(step);
             gameCleanupFn = () => cancelAnimationFrame(animId);
         }
 
@@ -1628,6 +1879,11 @@
                         <span class="px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300">Grip: <b id="ksGrip">60%</b></span>
                         <span class="text-sky-500">${mode === 'solo' ? 'Bot' : 'P2'} Throws: <b id="ksScore2">0</b></span>
                     </div>
+                    ${mode === 'solo' ? '' : `<div class="grid grid-cols-3 gap-2">
+                        <button id="ksHold2" class="py-2.5 px-2 rounded-2xl bg-violet-500/15 text-violet-700 dark:text-violet-300 text-xs font-bold">✊ P2 Hold</button>
+                        <button id="ksBal2" class="py-2.5 px-2 rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold">⚖️ P2 Balance</button>
+                        <button id="ksThrow2" class="py-2.5 px-2 rounded-2xl bg-sky-500 text-white text-xs font-bold">💥 P2 Throw!</button>
+                    </div>`}
                     <div class="relative rounded-3xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
                         <div id="ksBanner" class="text-xs font-bold">Hold the waist &amp; unbalance your opponent!</div>
                         <div class="relative h-24 flex items-center justify-center gap-2">
@@ -1640,6 +1896,7 @@
                             <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div id="ksBal2Bar" class="h-full bg-sky-500" style="width:50%"></div></div>
                         </div>
                     </div>
+                    <p class="text-[11px] text-slate-400">First to 3 throws wins the match</p>
                     <div class="grid grid-cols-3 gap-2">
                         <button id="ksHold1" class="py-2.5 px-2 rounded-2xl bg-violet-500/15 text-violet-700 dark:text-violet-300 text-xs font-bold">✊ Hold Waist</button>
                         <button id="ksBal1" class="py-2.5 px-2 rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold">⚖️ Balance</button>
@@ -1648,16 +1905,23 @@
                 </div>
             `;
 
+            let matchOver = false;
+            const WIN_THROWS = 3, ksNames = mode === 'solo' ? ['You', 'Bot'] : ['P1', 'P2'];
             function finishThrow(winnerIdx) {
                 if (roundEnded) return;
                 roundEnded = true;
                 rounds[winnerIdx]++;
-                recordBotOutcome('keshey', winnerIdx === 0 ? 'won' : 'lost', mode);
                 AudioFX.win();
                 document.getElementById('ksScore1').textContent = rounds[0];
                 document.getElementById('ksScore2').textContent = rounds[1];
-                document.getElementById('ksBanner').textContent = winnerIdx === 0 ? '🏆 P1 Threw Opponent!' : '🏆 Opponent Threw P1!';
-                later(() => { p1Balance = 50; p2Balance = 50; grip = 60; roundEnded = false; }, 1300);
+                document.getElementById('ksBanner').textContent = `🏆 ${ksNames[winnerIdx]} threw ${ksNames[1 - winnerIdx]}!`;
+                if (rounds[winnerIdx] >= WIN_THROWS) {
+                    matchOver = true;
+                    recordBotOutcome('keshey', winnerIdx === 0 ? 'won' : 'lost', mode);
+                    showGameOver(mode === 'solo' ? (winnerIdx === 0 ? 'You win the match! 🏆' : 'Bot wins the match') : `${ksNames[winnerIdx]} wins the match! 🏆`, `Throws: ${ksNames[0]} ${rounds[0]} · ${ksNames[1]} ${rounds[1]}`, null, 1200);
+                    return;
+                }
+                later(() => { p1Balance = 50; p2Balance = 50; grip = 60; roundEnded = false; document.getElementById('ksBanner').innerHTML = 'Hold the waist &amp; unbalance your opponent!'; }, 1300);
             }
 
             document.getElementById('ksHold1').onclick = () => { if (!roundEnded) { grip = Math.min(100, grip + 16); p2Balance += (Math.random() > 0.5 ? 6 : -6); AudioFX.tap(); } };
@@ -1671,6 +1935,18 @@
                 AudioFX.capture();
             };
 
+            if (mode !== 'solo') {
+                document.getElementById('ksHold2').onclick = () => { if (!roundEnded) { grip = Math.min(100, grip + 16); p1Balance += (Math.random() > 0.5 ? 6 : -6); AudioFX.tap(); } };
+                document.getElementById('ksBal2').onclick = () => { if (!roundEnded) { p2Balance += (50 - p2Balance) * 0.45; AudioFX.tap(); } };
+                document.getElementById('ksThrow2').onclick = () => {
+                    if (roundEnded) return;
+                    if (grip < 35) { showToast('Hold waist tighter first!'); AudioFX.miss(); return; }
+                    const power = grip * 0.16 + Math.abs(p1Balance - 50) * 0.45;
+                    p1Balance += p1Balance >= 50 ? power : -power;
+                    grip = Math.max(20, grip - 22);
+                    AudioFX.capture();
+                };
+            }
             let tick = 0;
             function loop() {
                 tick++;
@@ -1679,8 +1955,8 @@
                     p1Balance = Math.max(0, Math.min(100, p1Balance + driftDir * 0.22 + (Math.random() - 0.5) * 0.6));
                     p2Balance = Math.max(0, Math.min(100, p2Balance - driftDir * 0.2 + (Math.random() - 0.5) * 0.6));
                     grip = Math.max(15, grip - 0.14);
-                    if (mode === 'solo' && tick % 24 === 0 && Math.abs(p1Balance - 50) > 12) {
-                        const power = grip * 0.15 + Math.abs(p1Balance - 50) * 0.35;
+                    if (mode === 'solo' && tick % [48, 24, 14][botLevel] === 0 && Math.abs(p1Balance - 50) > [20, 12, 7][botLevel]) {
+                        const power = grip * 0.15 + Math.abs(p1Balance - 50) * [0.25, 0.35, 0.5][botLevel];
                         p1Balance += p1Balance >= 50 ? power : -power;
                     }
                     if (p2Balance <= 5 || p2Balance >= 95) finishThrow(0);
@@ -1741,7 +2017,41 @@
                 draw();
                 if (movable.length === 0) {
                     later(() => { dice = null; turnPos = (turnPos + 1) % activePlayers.length; draw(); if (mode === 'solo' && currentPlayer() === 1) later(rollDie, 450); }, 500);
-                } else if (mode === 'solo' && p === 1) later(() => moveToken(movable[0]), 450);
+                } else if (mode === 'solo' && p === 1) later(() => moveToken(botPickToken(p, movable)), 450);
+            }
+
+            // Bot token choice. Easy: any token. Normal: prefers capturing, leaving base, going home and safe squares.
+            // Hard: also avoids squares an opponent can hit on the next roll and moves threatened tokens away.
+            function botPickToken(p, movable) {
+                if (botLevel === 0) return movable[Math.floor(Math.random() * movable.length)];
+                const threatened = (g) => activePlayers.some(opp => opp !== p && tokens[opp].some(os => {
+                    if (os < 0 || os >= 51) return false;
+                    const d = (g - getGlobalTrackIdx(opp, os) + 52) % 52;
+                    return d >= 1 && d <= 6;
+                }));
+                let best = movable[0], bestScore = -1e9;
+                for (const t of movable) {
+                    const cur = tokens[p][t], ns = cur === -1 ? 0 : cur + dice;
+                    let sc = ns;
+                    if (cur === -1) sc += 50;
+                    if (ns === 57) sc += 80;
+                    if (cur < 51 && ns >= 51) sc += 40;
+                    if (ns < 51) {
+                        const g = getGlobalTrackIdx(p, ns), safe = safeIndices.includes(g);
+                        if (safe) sc += 15;
+                        else {
+                            activePlayers.forEach(opp => { if (opp !== p) tokens[opp].forEach(os => { if (os >= 0 && os < 51 && getGlobalTrackIdx(opp, os) === g) sc += 100; }); });
+                            if (botLevel === 2 && threatened(g)) sc -= 35;
+                        }
+                    }
+                    if (botLevel === 2 && cur >= 0 && cur < 51) {
+                        const g0 = getGlobalTrackIdx(p, cur);
+                        if (!safeIndices.includes(g0) && threatened(g0)) sc += 25;
+                    }
+                    sc += Math.random();
+                    if (sc > bestScore) { bestScore = sc; best = t; }
+                }
+                return best;
             }
 
             function moveToken(tIdx) {
@@ -1766,7 +2076,10 @@
                 const bonus = dice === 6 || captured || newStep === 57;
                 dice = null;
                 if (checkWin()) {
-                    if (!container.dataset.ludoDone) { container.dataset.ludoDone = '1'; recordBotOutcome('ludo', p === 0 ? 'won' : 'lost', mode); }
+                    if (!container.dataset.ludoDone) {
+                        container.dataset.ludoDone = '1'; recordBotOutcome('ludo', p === 0 ? 'won' : 'lost', mode);
+                        showGameOver(mode === 'solo' ? (p === 0 ? 'You win! 🏆' : 'Bot wins') : `${pMeta[p].name} wins! 🏆`, 'All four tokens reached the centre.');
+                    }
                     AudioFX.win();
                 } else if (!bonus) turnPos = (turnPos + 1) % activePlayers.length;
                 draw();
@@ -1820,110 +2133,101 @@
             draw();
         }
 
-        // Chess
+        // Chess: full rules (castling, en passant, promotion to queen); the bot searches 0 / 2 / 3 moves ahead
+        var chIsW=function(p){return p&&p===p.toUpperCase()};
+        var chR4=[[1,0],[-1,0],[0,1],[0,-1]],chB4=[[1,1],[1,-1],[-1,1],[-1,-1]],chN8=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],chA8=chR4.concat(chB4);
+        function cInit(){return{b:"rnbqkbnrpppppppp".split("").concat(Array(32).fill(""),"PPPPPPPPRNBQKBNR".split("")),t:"w",c:"KQkq",e:-1}}
+        function cOk(r,c){return r>=0&&r<8&&c>=0&&c<8}
+        function cAtt(b,s,w){var r=s>>3,c=s&7,P=w?"PNBRQK":"pnbrqk",pr=w?r+1:r-1,i,q,rr,cc,rk;
+         if((cOk(pr,c-1)&&b[pr*8+c-1]===P[0])||(cOk(pr,c+1)&&b[pr*8+c+1]===P[0]))return true;
+         for(i=0;i<8;i++){rr=r+chN8[i][0];cc=c+chN8[i][1];if(cOk(rr,cc)&&b[rr*8+cc]===P[1])return true;rr=r+chA8[i][0];cc=c+chA8[i][1];if(cOk(rr,cc)&&b[rr*8+cc]===P[5])return true}
+         for(i=0;i<8;i++){rk=i<4;rr=r+chA8[i][0];cc=c+chA8[i][1];
+          while(cOk(rr,cc)){q=b[rr*8+cc];if(q){if(q===P[4]||q===(rk?P[3]:P[2]))return true;break}rr+=chA8[i][0];cc+=chA8[i][1]}}
+         return false}
+        function cGen(S){var b=S.b,w=S.t==="w",m=[],s,p,r,f,u,d,base;
+         for(s=0;s<64;s++){p=b[s];if(!p||chIsW(p)!==w)continue;r=s>>3;f=s&7;u=p.toUpperCase();
+          var add=function(rr,ff){if(!cOk(rr,ff))return false;var q=b[rr*8+ff];if(q&&chIsW(q)===w)return false;m.push({f:s,t:rr*8+ff});return!q};
+          if(u==="P"){d=w?-1:1;
+           if(!b[(r+d)*8+f]){m.push({f:s,t:(r+d)*8+f});if(r===(w?6:1)&&!b[(r+2*d)*8+f])m.push({f:s,t:(r+2*d)*8+f})}
+           [-1,1].forEach(function(dc){var f2=f+dc;if(f2<0||f2>7)return;var t=(r+d)*8+f2,q=b[t];if(q&&chIsW(q)!==w)m.push({f:s,t:t});else if(t===S.e)m.push({f:s,t:t,ep:1})})}
+          else if(u==="N")chN8.forEach(function(v){add(r+v[0],f+v[1])});
+          else if(u==="K"){chA8.forEach(function(v){add(r+v[0],f+v[1])});base=w?60:4;
+           if(s===base&&!cAtt(b,s,!w)){
+            if(S.c.indexOf(w?"K":"k")>=0&&!b[base+1]&&!b[base+2]&&!cAtt(b,base+1,!w)&&!cAtt(b,base+2,!w))m.push({f:s,t:base+2,cs:1});
+            if(S.c.indexOf(w?"Q":"q")>=0&&!b[base-1]&&!b[base-2]&&!b[base-3]&&!cAtt(b,base-1,!w)&&!cAtt(b,base-2,!w))m.push({f:s,t:base-2,cs:1})}}
+          else{var ds=u==="R"?chR4:u==="B"?chB4:chA8;ds.forEach(function(v){var rr=r+v[0],ff=f+v[1];while(add(rr,ff)){rr+=v[0];ff+=v[1]}})}}
+         return m}
+        function cMake(S,mv){var b=S.b.slice(),p=b[mv.f],c=S.c,e=-1;b[mv.t]=p;b[mv.f]="";
+         if(mv.ep)b[mv.t+(chIsW(p)?8:-8)]="";
+         if(p==="P"&&mv.t<8)b[mv.t]="Q";if(p==="p"&&mv.t>55)b[mv.t]="q";
+         if(mv.cs){if(mv.t>mv.f){b[mv.t-1]=b[mv.f+3];b[mv.f+3]=""}else{b[mv.t+1]=b[mv.f-4];b[mv.f-4]=""}}
+         if(p.toUpperCase()==="P"&&Math.abs(mv.t-mv.f)===16)e=(mv.f+mv.t)/2;
+         [mv.f,mv.t].forEach(function(s){if(s===60)c=c.replace(/[KQ]/g,"");if(s===4)c=c.replace(/[kq]/g,"");if(s===63)c=c.replace("K","");if(s===56)c=c.replace("Q","");if(s===7)c=c.replace("k","");if(s===0)c=c.replace("q","")});
+         return{b:b,t:S.t==="w"?"b":"w",c:c,e:e}}
+        function cChk(S){return cAtt(S.b,S.b.indexOf(S.t==="w"?"K":"k"),S.t==="b")}
+        function cLegal(S){return cGen(S).filter(function(mv){var n=cMake(S,mv);return!cAtt(n.b,n.b.indexOf(S.t==="w"?"K":"k"),S.t==="b")})}
+        var chCV={p:100,n:320,b:330,r:500,q:900,k:0};
+        function cEv(S){var x=0,s,p,k;for(s=0;s<64;s++){p=S.b[s];if(!p)continue;k=p.toLowerCase();x+=(chIsW(p)?1:-1)*(chCV[k]+(k==="k"?0:(6-Math.abs(3.5-(s>>3))-Math.abs(3.5-(s&7)))*3))}return x}
+        function cOrder(S,ms){return ms.map(function(m){return{m:m,k:(S.b[m.t]?chCV[S.b[m.t].toLowerCase()]*10-chCV[S.b[m.f].toLowerCase()]:0)+(m.cs?30:0)}}).sort(function(a,b){return b.k-a.k}).map(function(x){return x.m})}
+        function cNm(S,d,a,b){var ms=cLegal(S),i,v;if(!ms.length)return cChk(S)?-99999-d:0;if(!d)return(S.t==="w"?1:-1)*cEv(S);
+         ms=cOrder(S,ms);
+         for(i=0;i<ms.length;i++){v=-cNm(cMake(S,ms[i]),d-1,-b,-a);if(v>=b)return b;if(v>a)a=v}return a}
+        function cBest(S,level){var ms=cLegal(S).sort(function(){return Math.random()-.5});if(!ms.length)return null;
+         if(level===0){var caps=ms.filter(function(m){return S.b[m.t]});return caps.length&&Math.random()<.5?caps[0]:ms[0]}
+         var dp=level===1?2:3,bm=ms[0],bv=-1e9,i,v;ms=cOrder(S,ms);
+         for(i=0;i<ms.length;i++){v=-cNm(cMake(S,ms[i]),dp,-1e9,1e9);if(v>bv+.5||(Math.abs(v-bv)<=.5&&Math.random()<.3)){bv=v;bm=ms[i]}}return bm}
+
         function initChess(container, mode) {
-            const initBoard = [
-                '♜','♞','♝','♛','♚','♝','♞','♜','♟','♟','♟','♟','♟','♟','♟','♟',
-                '','','','','','','','','','','','','','','','',
-                '','','','','','','','','','','','','','','','',
-                '♙','♙','♙','♙','♙','♙','♙','♙','♖','♘','♗','♕','♔','♗','♘','♖'
-            ];
-            let board = [...initBoard], sel = null, whiteTurn = true, legalTargets = [];
-            const isWhite = p => '♙♖♘♗♕♔'.includes(p), isBlack = p => '♟♜♞♝♛♚'.includes(p);
-            const sameSide = (a, b) => (isWhite(a) && isWhite(b)) || (isBlack(a) && isBlack(b));
-            const pieceVal = { '♙':1,'♟':1,'♘':3,'♞':3,'♗':3,'♝':3,'♖':5,'♜':5,'♕':9,'♛':9,'♔':99,'♚':99 };
+            const GLYPH = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟\uFE0E' };
+            let S = cInit(), sel = null, last = null, over = false;
+            container.dataset.chessDone = '';
 
-            function getPseudoMoves(idx, b) {
-                const p = b[idx]; if (!p) return [];
-                const r = Math.floor(idx / 8), c = idx % 8, moves = [];
-                const add = (nr, nc) => {
-                    if (nr < 0 || nr > 7 || nc < 0 || nc > 7) return false;
-                    const ti = nr * 8 + nc;
-                    if (!b[ti]) { moves.push(ti); return true; }
-                    if (!sameSide(p, b[ti])) moves.push(ti);
-                    return false;
-                };
-                const slide = dirs => dirs.forEach(([dr, dc]) => { for (let k = 1; k < 8; k++) if (!add(r + dr * k, c + dc * k)) break; });
-                if (p === '♙') {
-                    if (r > 0 && !b[(r - 1) * 8 + c]) { moves.push((r - 1) * 8 + c); if (r === 6 && !b[(r - 2) * 8 + c]) moves.push((r - 2) * 8 + c); }
-                    [-1, 1].forEach(dc => { const ti = (r - 1) * 8 + (c + dc); if (r > 0 && c + dc >= 0 && c + dc < 8 && b[ti] && isBlack(b[ti])) moves.push(ti); });
-                } else if (p === '♟') {
-                    if (r < 7 && !b[(r + 1) * 8 + c]) { moves.push((r + 1) * 8 + c); if (r === 1 && !b[(r + 2) * 8 + c]) moves.push((r + 2) * 8 + c); }
-                    [-1, 1].forEach(dc => { const ti = (r + 1) * 8 + (c + dc); if (r < 7 && c + dc >= 0 && c + dc < 8 && b[ti] && isWhite(b[ti])) moves.push(ti); });
-                } else if ('♖♜'.includes(p)) slide([[-1,0],[1,0],[0,-1],[0,1]]);
-                else if ('♗♝'.includes(p)) slide([[-1,-1],[-1,1],[1,-1],[1,1]]);
-                else if ('♕♛'.includes(p)) slide([[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]]);
-                else if ('♘♞'.includes(p)) [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr,dc]) => add(r+dr, c+dc));
-                else if ('♔♚'.includes(p)) [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]].forEach(([dr,dc]) => add(r+dr, c+dc));
-                return moves;
-            }
-
-            function isKingInCheck(forWhite, b) {
-                const kingIdx = b.indexOf(forWhite ? '♔' : '♚');
-                if (kingIdx === -1) return true;
-                for (let i = 0; i < 64; i++) if (b[i] && isWhite(b[i]) !== forWhite && getPseudoMoves(i, b).includes(kingIdx)) return true;
-                return false;
-            }
-
-            function getLegalMoves(idx, b) {
-                const p = b[idx]; if (!p) return [];
-                const forW = isWhite(p);
-                return getPseudoMoves(idx, b).filter(to => { const copy = [...b]; copy[to] = copy[idx]; copy[idx] = ''; return !isKingInCheck(forW, copy); });
-            }
-
-            function hasAnyLegalMove(forW, b) {
-                for (let i = 0; i < 64; i++) if (b[i] && isWhite(b[i]) === forW && getLegalMoves(i, b).length > 0) return true;
-                return false;
-            }
-
-            function executeMove(from, to) {
-                const p = board[from];
-                if (board[to]) AudioFX.capture(); else AudioFX.tap();
-                board[to] = p;
-                if (board[to] === '♙' && Math.floor(to / 8) === 0) board[to] = '♕';
-                if (board[to] === '♟' && Math.floor(to / 8) === 7) board[to] = '♛';
-                board[from] = ''; sel = null; legalTargets = []; whiteTurn = !whiteTurn;
+            function play(mv) {
+                if (S.b[mv.t] || mv.ep) AudioFX.capture(); else AudioFX.tap();
+                S = cMake(S, mv); last = mv; sel = null;
                 draw();
-                if (mode === 'solo' && !whiteTurn && hasAnyLegalMove(false, board)) {
-                    later(() => {
-                        const allMoves = [];
-                        board.forEach((piece, idx) => { if (isBlack(piece)) getLegalMoves(idx, board).forEach(t => allMoves.push({ from: idx, to: t, score: board[t] ? pieceVal[board[t]] * 10 : 0 })); });
-                        if (allMoves.length) { allMoves.sort((a, b) => b.score - a.score); const pick = allMoves[0]; executeMove(pick.from, pick.to); }
-                    }, 300);
+                if (mode === 'solo' && !over && S.t === 'b') {
+                    later(() => { const m = cBest(S, botLevel); if (m) play(m); }, 350);
                 }
             }
 
             function draw() {
-                const inCheck = isKingInCheck(whiteTurn, board), anyMove = hasAnyLegalMove(whiteTurn, board);
+                const moves = cLegal(S), check = cChk(S), whiteTurn = S.t === 'w';
+                over = !moves.length;
+                const kingAt = S.b.indexOf(whiteTurn ? 'K' : 'k');
+                const targets = sel === null ? [] : moves.filter(m => m.f === sel);
                 let status = whiteTurn ? 'White Turn' : (mode === 'solo' ? 'Bot Thinking...' : 'Black Turn');
-                if (!anyMove) {
+                if (over) {
+                    status = check ? `Checkmate! ${whiteTurn ? 'Black' : 'White'} Wins!` : 'Stalemate! Draw!';
                     if (!container.dataset.chessDone) {
                         container.dataset.chessDone = '1';
-                        if (!inCheck) recordBotOutcome('chess', 'drew', mode);
-                        else recordBotOutcome('chess', whiteTurn ? 'lost' : 'won', mode);
+                        recordBotOutcome('chess', !check ? 'drew' : (whiteTurn ? 'lost' : 'won'), mode);
+                        AudioFX.win();
+                        const title = !check ? "It's a draw" : (mode === 'solo' ? (whiteTurn ? 'Bot wins' : 'You win! 🏆') : `${whiteTurn ? 'Black' : 'White'} wins! 🏆`);
+                        showGameOver(title, check ? 'Checkmate.' : 'Stalemate: no legal move left.');
                     }
-                    status = inCheck ? `Checkmate! ${whiteTurn ? 'Black' : 'White'} Wins!` : 'Stalemate! Draw!';
-                    AudioFX.win();
-                } else if (inCheck) status = `⚠️ Check! ${status}`;
+                } else if (check) status = `⚠️ Check! ${status}`;
 
                 container.innerHTML = `
                     <div class="w-full max-w-xs space-y-2.5 text-center">
-                        <span class="inline-block px-3 py-1 rounded-full ${inCheck ? 'bg-rose-500/15 text-rose-600' : 'bg-slate-100 dark:bg-slate-800'} text-xs font-bold">${status}</span>
+                        <span class="inline-block px-3 py-1 rounded-full ${check ? 'bg-rose-500/15 text-rose-600' : 'bg-slate-100 dark:bg-slate-800'} text-xs font-bold">${status}</span>
                         <div class="grid grid-cols-8 aspect-square rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700">
-                            ${board.map((p, i) => {
-                                const r = Math.floor(i / 8), c = i % 8, dark = (r + c) % 2 === 1, isTarget = legalTargets.includes(i);
-                                return `<button data-i="${i}" class="ch-sq relative flex items-center justify-center text-xl ${dark ? 'bg-slate-400/50 dark:bg-slate-700' : 'bg-slate-100 dark:bg-slate-800/40'} ${sel === i ? 'ring-2 ring-inset ring-rose-500' : ''}">${p}${isTarget ? `<span class="absolute w-2.5 h-2.5 rounded-full bg-rose-500/75"></span>` : ''}</button>`;
+                            ${S.b.map((p, i) => {
+                                const r = i >> 3, c = i & 7, dk = (r + c) % 2 === 1, isTarget = targets.some(m => m.t === i);
+                                const recent = last && (i === last.f || i === last.t);
+                                const bg = (check && i === kingAt) ? 'bg-rose-400/60' : recent ? 'bg-amber-300/50' : dk ? 'bg-slate-400/50 dark:bg-slate-700' : 'bg-slate-100 dark:bg-slate-800/40';
+                                return `<button data-i="${i}" class="ch-sq relative flex items-center justify-center text-xl ${bg} ${sel === i ? 'ring-2 ring-inset ring-rose-500' : ''}">${p ? GLYPH[p] : ''}${isTarget ? `<span class="absolute w-2.5 h-2.5 rounded-full bg-rose-500/75"></span>` : ''}</button>`;
                             }).join('')}
                         </div>
                     </div>
                 `;
                 container.querySelectorAll('.ch-sq').forEach(btn => {
                     btn.onclick = () => {
-                        if (!anyMove || (mode === 'solo' && !whiteTurn)) return;
-                        const i = Number(btn.dataset.i), piece = board[i];
-                        if (sel !== null && legalTargets.includes(i)) { executeMove(sel, i); return; }
-                        if (piece && isWhite(piece) === whiteTurn) { sel = i; legalTargets = getLegalMoves(i, board); AudioFX.tap(); }
-                        else { sel = null; legalTargets = []; }
+                        if (over || (mode === 'solo' && !whiteTurn)) return;
+                        const i = Number(btn.dataset.i), piece = S.b[i];
+                        const mv = sel !== null && targets.find(m => m.t === i);
+                        if (mv) { play(mv); return; }
+                        if (piece && chIsW(piece) === whiteTurn) { sel = i; AudioFX.tap(); } else sel = null;
                         draw();
                     };
                 });
@@ -1945,9 +2249,14 @@
             document.getElementById('themeIcon').className = isDark ? 'ph ph-sun text-lg text-amber-400' : 'ph ph-moon text-lg';
         });
 
+        document.getElementById('goAgain').onclick = () => { hideGameOver(); if (goAgainFn) goAgainFn(); };
+        document.getElementById('goHome').onclick = () => { hideGameOver(); exitGameStage(); };
+        document.getElementById('goBoard').onclick = hideGameOver;
         document.getElementById('modeModal').addEventListener('click', (e) => { if (e.target.id === 'modeModal') closeModeModal(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModeModal(); });
 
+        // Copyright year: 2026 in the first year, then "2026–2027", "2026–2028" and so on
+        (function () { const y = new Date().getFullYear(), el = document.getElementById('copyYear'); if (el && y > 2026) el.textContent = '2026–' + y; })();
         renderGames();
         renderDemos();
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

@@ -10,7 +10,7 @@ Live site: https://kartproduction.github.io/kames/
 
 1. **Carrom Board (क्यारम बोर्ड)** — *New!* Classic tabletop flicking game. Play **Vs Bot**, **2 Players** or **4 Players (teams)**. Pull back and release the striker, pocket your own colour, cover the **Queen (रानी)**, and avoid fouls. See the rules below.
 2. **Baghchal (बाघचाल)** — Nepal's asymmetric strategy board game (4 tigers vs 20 goats).
-3. **Guccha (गुच्चा)** — Classic street marble flicking game for 1–4 players.
+3. **Guccha (गुच्चा)** — Classic street marble flicking game for 1–4 players or vs Bot. Choose **5, 10 or 15 marbles** in the ring before you start.
 4. **Chungi (चुङ्गी)** — Keepy-uppy footbag arcade game for 1–4 players or vs Bot.
 5. **Keshey (केशे)** — Traditional Bhutanese belt wrestling (also played by Nepali-speaking Bhutanese communities).
 6. **Chess (बुद्धिचाल)** — 8×8 chess with check detection, castling, pawn promotion and a computer opponent.
@@ -28,6 +28,16 @@ Live site: https://kartproduction.github.io/kames/
 - **Fouls** (striker pocketed, an opponent's coin pocketed, or the striker hitting a coin lying behind your own baseline): your turn ends, coins pocketed in that shot return to the centre, and one earlier coin of yours also returns. If you have none yet, you owe one (a "due") and the next coin you pocket goes back instead, as if it had not been pocketed.
 - **Last coin:** pocketing your last coin before the Queen is covered is a foul.
 - **Win:** clear all your coins after the Queen has been covered.
+
+---
+
+## Guccha Rules (as implemented)
+
+- **Marbles:** pick 5, 10 or 15 marbles to start (your choice is remembered).
+- **Flick:** press on your striker, pull back and let go. A marble counts once it is fully outside the ring.
+- **Bonus shot:** knock a marble out and you shoot again. Otherwise the turn passes.
+- **Win:** whoever has knocked out the most marbles when the ring is empty. Equal scores are a draw.
+- **Bot:** Easy, Normal or Hard (shared with the other games).
 
 ---
 

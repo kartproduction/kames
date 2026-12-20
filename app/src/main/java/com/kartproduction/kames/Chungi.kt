@@ -14,7 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -175,6 +177,31 @@ fun Chungi(ink: Color, mute: Color, surface: Color, line: Color, onClose: () -> 
                     @Suppress("UNUSED_VARIABLE") val frame = tick   // reading it redraws every frame
                     val zoneY = size.height * .42f
                     val groundY = size.height * .9f
+                    val dk = surface.luminance() < .5f
+                    // sky
+                    drawRect(
+                        Brush.verticalGradient(
+                            listOf(if (dk) Color(0xFF17123A) else Color(0xFFFCE3C4), if (dk) Color(0xFF4A2A55) else Color(0xFFF6F0F5)),
+                            startY = 0f, endY = groundY),
+                        size = Size(size.width, groundY))
+                    // Himalayan skyline
+                    val peaks = listOf(0f to .78f, .12f to .64f, .22f to .72f, .36f to .5f, .46f to .66f, .58f to .56f, .7f to .7f, .82f to .6f, .92f to .72f, 1f to .66f)
+                    val ridge = Path().apply {
+                        moveTo(0f, groundY)
+                        peaks.forEach { lineTo(it.first * size.width, it.second * groundY) }
+                        lineTo(size.width, groundY); close()
+                    }
+                    drawPath(ridge, if (dk) Color(0x597864AA) else Color(0x478C78AA))
+                    val snow = if (dk) Color(0x8CE6E1FA) else Color(0xCCFFFFFF)
+                    listOf(.36f to .5f, .58f to .56f, .82f to .6f, .12f to .64f).forEach { (px, py) ->
+                        val cx0 = px * size.width; val cy0 = py * groundY
+                        val cap = Path().apply {
+                            moveTo(cx0, cy0); lineTo(cx0 - size.width * .035f, cy0 + groundY * .05f)
+                            lineTo(cx0 + size.width * .035f, cy0 + groundY * .05f); close()
+                        }
+                        drawPath(cap, snow)
+                    }
+                    drawRect(if (dk) Color(0xFF3A2B52) else Color(0xFFEAD2A4), Offset(0f, groundY), Size(size.width, size.height - groundY))
                     val pad = 14.dp.toPx()
                     drawLine(line, Offset(pad, zoneY), Offset(size.width - pad, zoneY), strokeWidth = 1.5.dp.toPx(),
                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 16f)))
