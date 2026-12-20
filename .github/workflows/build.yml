@@ -52,7 +52,7 @@ jobs:
       - run: ls -R www
       - run: npx cap add android
       - run: python3 patch_android.py
-      - run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#e11d48' --iconBackgroundColorDark '#e11d48'
+      - run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0f172a' --iconBackgroundColorDark '#0f172a'
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug assembleRelease bundleRelease
       - name: Sign the APK and AAB
