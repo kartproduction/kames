@@ -577,7 +577,7 @@
         })();
 
         const GAME_RULES = {
-            carrom: 'Flick the striker from your baseline. Pocket only your own colour (white or black) and keep shooting while you do. The red Queen counts 3 but only after one of your own coins, and you must cover it with another of your coins on the next shot (or in the same shot), or it returns to the centre. Fouls (striker pocketed, an opponent coin pocketed, or striking a coin that lies behind your own baseline): your turn ends, coins pocketed that shot go back to the centre and one earlier coin of yours returns too (or you owe one). Pocketing your last coin before the Queen is covered is a foul. Win by clearing all your coins after the Queen is covered.',
+            carrom: 'Flick the striker from your baseline. Pocket only your own colour (white or black) and keep shooting while you do. The red Queen counts 3 but only after one of your own coins, and you must cover it with another of your coins on the next shot (or in the same shot), or it returns to the centre. Fouls (striker pocketed, an opponent coin pocketed, or striking a coin that lies behind your own baseline): your turn ends, coins pocketed that shot go back to the centre and one earlier coin of yours returns too (or you owe one). Pocketing your last coin before the Queen is covered is a foul. The board ends when a side clears all its coins after the Queen is covered. The side with more points wins (1 per coin, 3 for the Queen); equal points is a draw.',
             baghchal: 'Goats (20) are placed on the points first, then slide along the lines. Tigers (4) capture a goat by jumping over it onto an empty point along a line. Tigers win with 5 captures; goats win by trapping every tiger.',
             guccha: 'Pull back and release the white striker marble to hit the coloured marbles out of the ring. Knocking a marble out gives you a bonus shot. Choose 5, 10 or 15 marbles before you start.',
             chungi: 'Tap the Chungi to kick it upward and keep it in the air. Everyone gets 3 turns; the most kicks in total wins. Play Vs Bot or 2 to 4 players, passing the device.',
@@ -890,6 +890,7 @@
                         <input id="crSlider" type="range" min="62" max="258" value="${cx}" class="w-full accent-amber-700">
                     </div>
                     <p class="text-[11px] text-slate-400">Pull back on the white striker and release to flick. Pocket your own colour; the red Queen needs a cover.</p>
+                    ${mode !== 'solo' && totalPlayers === 2 ? '<button id="crRotateBtn" type="button" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 underline"></button>' : ''}
                 </div>
             `;
 
@@ -903,7 +904,39 @@
             const isBotTurn = () => mode === 'solo' && turn === 1;
             const setMsg = (t) => { const el = $('crMsg'); if (el) el.textContent = t; };
 
+            // ---- auto-rotate (2 players, one phone): the board turns so the player to shoot always has their baseline at the bottom ----
+            const canRotate = mode !== 'solo' && totalPlayers === 2;
+            let autoRotate = true;
+            try { if (localStorage.getItem('kames.carrom.rotate') === '0') autoRotate = false; } catch (e) {}
+            let viewAngle = 0, lockUntil = 0;
+            const flipped = () => (Math.round(viewAngle / 180) % 2) !== 0;
+            function applyView() {
+                if (!canRotate) return;
+                const want = autoRotate && turn === 1 && !over;
+                if (want === flipped()) return;
+                const from = viewAngle; viewAngle += 180;
+                const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (!calm && canvas.animate) {
+                    canvas.animate([
+                        { transform: `rotate(${from}deg) scale(1)` },
+                        { transform: `rotate(${from + 90}deg) scale(0.7)`, offset: 0.5 },
+                        { transform: `rotate(${viewAngle}deg) scale(1)` }
+                    ], { duration: 450, easing: 'ease-in-out' });
+                    lockUntil = Date.now() + 470;   // ignore touches while the board is turning
+                }
+                canvas.style.transform = `rotate(${viewAngle}deg)`;
+            }
+            const rotBtn = document.getElementById('crRotateBtn');
+            function paintRotBtn() { if (rotBtn) rotBtn.textContent = `Auto-rotate board: ${autoRotate ? 'on' : 'off'}`; }
+            if (rotBtn) rotBtn.onclick = () => {
+                autoRotate = !autoRotate;
+                try { localStorage.setItem('kames.carrom.rotate', autoRotate ? '1' : '0'); } catch (e) {}
+                paintRotBtn(); applyView(); if (!shotActive) placeStriker();
+            };
+            paintRotBtn();
+
             function updateHud() {
+                applyView();
                 scores.forEach((s, i) => { const el = $(`crScore${i}`); if (el) el.textContent = s; });
                 const colour = pTypes[turn];
                 $('crTurn').textContent = over ? 'Game over' : `${names[turn]}'s turn`;
@@ -915,7 +948,7 @@
             }
 
             function placeStriker() {
-                const v = Number(slider.value), seat = seats[turn];
+                const v = flipped() ? SIZE - Number(slider.value) : Number(slider.value), seat = seats[turn];
                 if (seat === 'bottom') { striker.x = v; striker.y = SIZE - BASE; }
                 else if (seat === 'top') { striker.x = v; striker.y = BASE; }
                 else if (seat === 'right') { striker.x = SIZE - BASE; striker.y = v; }
@@ -960,10 +993,11 @@
             // ---------- pointer input ----------
             function getPt(e) {
                 const rect = canvas.getBoundingClientRect();
-                return { x: (e.clientX - rect.left) * (SIZE / rect.width), y: (e.clientY - rect.top) * (SIZE / rect.height) };
+                const x = (e.clientX - rect.left) * (SIZE / rect.width), y = (e.clientY - rect.top) * (SIZE / rect.height);
+                return flipped() ? { x: SIZE - x, y: SIZE - y } : { x, y };   // the board is shown upside down for player 2
             }
             canvas.onpointerdown = (e) => {
-                if (shotActive || over || isBotTurn()) return;
+                if (shotActive || over || isBotTurn() || Date.now() < lockUntil) return;
                 const p = getPt(e);
                 if (Math.hypot(p.x - striker.x, p.y - striker.y) < 40) {
                     dragging = true; dragPos = p;
@@ -977,8 +1011,8 @@
                 }
             };
             function slideTo(p) {
-                const seat = seats[turn], v = (seat === 'left' || seat === 'right') ? p.y : p.x;
-                slider.value = Math.max(62, Math.min(258, v)); placeStriker();
+                const seat = seats[turn]; let v = (seat === 'left' || seat === 'right') ? p.y : p.x;
+                v = Math.max(62, Math.min(258, v)); slider.value = flipped() ? SIZE - v : v; placeStriker();
             }
             canvas.onpointermove = (e) => { if (dragging) dragPos = getPt(e); else if (sliding) slideTo(getPt(e)); };
             canvas.onpointercancel = () => { dragging = false; sliding = false; dragPos = null; };
@@ -1075,18 +1109,30 @@
                 }
                 if (isBotTurn()) later(botTurn, 500);
             }
-            function finishGame(colour) {
+            // the board ends when one side clears its coins (Queen covered); the higher score wins
+            function teamScore(col) { return scores.reduce((t, v, i) => t + (pTypes[i] === col ? v : 0), 0); }
+            function finishGame() {
                 over = true;
-                const winnerName = totalPlayers === 4 ? `${colour === 'white' ? 'White' : 'Black'} team` : names[colour === 'white' ? 0 : 1];
+                const ws = teamScore('white'), bs = teamScore('black');
+                const draw = ws === bs, colour = ws > bs ? 'white' : 'black';
+                const label = c => totalPlayers === 4 ? `${c === 'white' ? 'White' : 'Black'} team` : names[c === 'white' ? 0 : 1];
+                const detail = `${label('white')} ${ws} – ${bs} ${label('black')}`;
                 AudioFX.win();
-                setMsg(`🏆 ${winnerName} wins Carrom!`);
+                if (draw) {
+                    setMsg(`🤝 It's a draw! ${detail}`); showToast("🤝 It's a draw!");
+                    recordBotOutcome('carrom', 'drew', mode);
+                    updateHud(); $('crTurn').textContent = "It's a draw!";
+                    showGameOver("It's a draw", detail);
+                    return;
+                }
+                const winnerName = label(colour);
+                setMsg(`🏆 ${winnerName} wins Carrom! ${detail}`);
                 showToast(`🏆 ${winnerName} wins!`);
                 recordBotOutcome('carrom', colour === 'white' ? 'won' : 'lost', mode);
                 updateHud();
                 $('crTurn').textContent = `${winnerName} wins!`;
                 const youWon = colour === 'white';
-                showGameOver(mode === 'solo' ? (youWon ? 'You win! 🏆' : 'Bot wins') : `${winnerName} wins! 🏆`,
-                    mode === 'solo' ? `Carrom vs Bot (${LEVEL_NAMES[botLevel]}).` : 'Well played, both sides.');
+                showGameOver(mode === 'solo' ? (youWon ? 'You win! 🏆' : 'Bot wins') : `${winnerName} wins! 🏆`, detail);
             }
             function resolveShot() {
                 shotActive = false;
@@ -1148,9 +1194,9 @@
                 else if (!keep && !msgs.length) msgs.push('Turn passes.');
                 setMsg(msgs.join(' '));
 
-                // --- win: all own coins cleared after the Queen is covered ---
+                // --- board ends: a side cleared its coins after the Queen was covered; higher score wins ---
                 const left = coins.filter(c => !c.out && c.type === colour).length;
-                if (left === 0 && queenState === 'covered') { updateHud(); finishGame(colour); return; }
+                if (left === 0 && queenState === 'covered') { updateHud(); finishGame(); return; }
                 endTurn(keep);
             }
 
