@@ -124,6 +124,19 @@ def localize(folder, fetch=get, tailwind=TAILWIND):
     html = fonts_part(html, folder, fetch, done)
     html = phosphor_part(html, folder, fetch, done)
     open(path, 'w', encoding='utf-8').write(html)
+    # Keshey, Chungi and Khuru are stored as text inside index.html: give them the local Tailwind too
+    old = '\\u003cscript src=\\"https://cdn.tailwindcss.com\\">'
+    if old in html:
+        try:
+            js = fetch(tailwind)[0]
+            if len(js) < 10000:
+                raise ValueError('tailwind download looks too small')
+            open(os.path.join(folder, 'tailwind.js'), 'wb').write(js)
+            page = open(path, encoding='utf-8').read()
+            open(path, 'w', encoding='utf-8').write(page.replace(old, '\\u003cscript src=\\"tailwind.js\\">'))
+            done.append('tailwind for the built-in pages')
+        except Exception as e:
+            print('WARNING game pages left online:', e)
     print('localized:', ', '.join(done) if done else 'nothing')
     return done
 
