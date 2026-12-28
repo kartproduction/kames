@@ -57,20 +57,26 @@
         #stageContent > * { margin-top: auto; margin-bottom: auto; }
     </style>
 <style>
-/* Festival frame: title and Rules sit inside the game, like Keshey, Chungi and Khuru */
-#gameStage:not(.own){padding:10px;background:#1d0b0f!important}
-#gameStage:not(.own)>div:first-child{background:linear-gradient(#5e1722,#43101a)!important;border:3px solid #d9a024!important;border-bottom-width:2px!important;border-radius:20px 20px 0 0;color:#fdf6e3}
-#gameStage:not(.own)>div:first-child button{background:#43101a!important;border:1px solid #d9a024;color:#fde7a8!important}
-#gameStage:not(.own) #stageTitle{color:#fdf6e3;font-size:17px}
-#gameStage:not(.own) #stageMode{color:#f4cc62}
-#gameStage:not(.own) #stageContent{border:3px solid #d9a024;border-top:0;border-radius:0 0 20px 20px;padding-top:44px;
- background:repeating-linear-gradient(90deg,#1f5fae 0 22px,transparent 22px 40px,#fff 40px 62px,transparent 62px 80px,#c22f2f 80px 102px,transparent 102px 120px,#2c8a43 120px 142px,transparent 142px 160px,#f2c230 160px 182px,transparent 182px 200px) 0 8px/200px 24px no-repeat,
- url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%236b86a6%22%20d%3D%22M0%20200V130L140%2030L260%20120L400%2010L560%20130L690%2050L800%20120V200Z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M140%2030L172%2054L112%2050ZM400%2010L440%2045L362%2042ZM690%2050L722%2070L662%2070Z%22/%3E%3Cpath%20fill%3D%22%234f7a57%22%20d%3D%22M0%20200V150Q200%20100%20400%20150T800%20140V200Z%22/%3E%3C/svg%3E") bottom/100% 45% no-repeat,linear-gradient(#bfdcee,#fbeccb)}
-#gameStage:not(.own) #stageContent{background-repeat:repeat-x,no-repeat,no-repeat}
-.dark #gameStage:not(.own) #stageContent{background-color:#101c33;background-image:linear-gradient(#101c33,#3a2430)}
+/* Built-in games fill the whole screen, with controls floating on the scene like Chungi */
+#gameStage:not(.own)>div:first-child{position:absolute;top:0;left:0;right:0;z-index:5;background:transparent!important;border:0!important;pointer-events:none}
+#gameStage:not(.own)>div:first-child>*{pointer-events:auto}
+#gameStage:not(.own)>div:first-child button{background:rgba(58,22,14,.85)!important;color:#fde7a8!important;border-radius:999px}
+#gameStage:not(.own) #stageTitle,#gameStage:not(.own) #stageMode{color:#fff;text-shadow:0 1px 4px #000,0 0 8px #000}
+#gameStage:not(.own) #stageContent{padding:64px 8px 8px;justify-content:safe center;overflow:auto}
+.fit{width:100%;height:100%;flex:none}
+.fit>div{max-width:none!important;width:100%;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.fit>div>*{margin:0!important;width:min(420px,100%);flex:none}
+.fit>div.wide{position:relative;align-items:flex-start;padding-left:8px}
+.fit>div.wide>*{width:230px}
+.fit>div.wide>canvas,.fit>div.wide>.aspect-square{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%)}
+.fit .ttt-cell{font-size:calc(var(--s)/6)}
+.fit .ch-sq{font-size:calc(var(--s)/11)}
+.fit .bc-node{width:calc(var(--s)/9);height:calc(var(--s)/9);font-size:calc(var(--s)/18)}
+#gucchaCanvas{pointer-events:auto;position:fixed;inset:0;width:100vw!important;height:100dvh!important;object-fit:contain;touch-action:none}
+.ghud{position:relative;z-index:1;pointer-events:none;align-self:flex-start;justify-content:flex-start!important}
 #gameStage.own>div:first-child,#gameStage.own #rulesOverlay{display:none}
-#gameStage.own #stageContent{padding:8px}
-#gameStage.own #stageContent iframe{height:calc(100dvh - 16px)!important}
+#gameStage.own #stageContent{padding:0}
+#gameStage.own #stageContent iframe{height:100dvh!important;border-radius:0!important}
 #rulesOverlay:not(.hidden){position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,8,8,.65);backdrop-filter:blur(4px)}
 .rcard{position:relative;width:100%;max-width:600px;max-height:90dvh;overflow-y:auto;padding:24px;border-radius:28px;border:3px solid #b5482a;background:linear-gradient(#f8efdf,#efdcbc);color:#3b1a10;font-size:14px;line-height:1.6;text-align:center;animation:pop .25s ease-out}
 .rcard h3{font-size:22px;font-weight:800;padding:0 34px}.rsub{color:#8a4b32;border-bottom:1px solid #dfb894;padding-bottom:10px;margin-bottom:12px}
@@ -78,6 +84,22 @@
 .rx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:#8f2d1a;color:#fff;font-size:20px}
 .rok{margin-top:16px;padding:12px 40px;border-radius:999px;background:linear-gradient(#f7cb4a,#d8931c);font-weight:800;box-shadow:0 4px 0 #7a4f0c}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
+</style>
+<style>
+/* Home page: one playful look for international, Nepali and Bhutanese games */
+body{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20800%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cg%20opacity%3D%22.28%22%3E%3Cg%20transform%3D%22translate%2840%20110%29%22%3E%3Cg%3E%3Ctext%20font-size%3D%2254%22%20fill%3D%22%236366f1%22%20font-family%3D%22serif%22%3E%E2%99%9E%3C/text%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%226s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28700%2090%29%22%3E%3Cg%3E%3Crect%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2210%22%20fill%3D%22%23f59e0b%22/%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22/%3E%3C/g%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%227s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%2890%20420%29%22%3E%3Cg%3E%3Ccircle%20r%3D%2224%22%20fill%3D%22%2310b981%22/%3E%3Ccircle%20cx%3D%22-8%22%20cy%3D%22-8%22%20r%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22/%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%225s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28690%20400%29%22%3E%3Cg%3E%3Ctext%20font-size%3D%2260%22%20fill%3D%22%23ef4444%22%20font-family%3D%22serif%22%3E%E2%9C%95%3C/text%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%228s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28120%20650%29%22%3E%3Cg%3E%3Ctext%20font-size%3D%2256%22%20fill%3D%22%230ea5e9%22%20font-family%3D%22serif%22%3E%E2%97%AF%3C/text%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%226s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28660%20680%29%22%3E%3Cg%3E%3Ccircle%20r%3D%2228%22%20fill%3D%22%23fff%22%20stroke%3D%22%23b45309%22%20stroke-width%3D%225%22/%3E%3Ccircle%20r%3D%229%22%20fill%3D%22%23e11d48%22/%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%227s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28380%20740%29%22%3E%3Cg%3E%3Ctext%20font-size%3D%2254%22%20fill%3D%22%238b5cf6%22%20font-family%3D%22serif%22%3E%E2%99%9C%3C/text%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%229s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/cover fixed,linear-gradient(160deg,#e8edff,#f8fafc 45%,#fff3df)!important}
+.dark body{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20800%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cg%20opacity%3D%22.28%22%3E%3Cg%20transform%3D%22translate%2840%20110%29%22%3E%3Cg%3E%3Ctext%20font-size%3D%2254%22%20fill%3D%22%236366f1%22%20font-family%3D%22serif%22%3E%E2%99%9E%3C/text%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%226s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28700%2090%29%22%3E%3Cg%3E%3Crect%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2210%22%20fill%3D%22%23f59e0b%22/%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22/%3E%3C/g%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%227s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%2890%20420%29%22%3E%3Cg%3E%3Ccircle%20r%3D%2224%22%20fill%3D%22%2310b981%22/%3E%3Ccircle%20cx%3D%22-8%22%20cy%3D%22-8%22%20r%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22/%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%225s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28690%20400%29%22%3E%3Cg%3E%3Ctext%20font-size%3D%2260%22%20fill%3D%22%23ef4444%22%20font-family%3D%22serif%22%3E%E2%9C%95%3C/text%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%228s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28120%20650%29%22%3E%3Cg%3E%3Ctext%20font-size%3D%2256%22%20fill%3D%22%230ea5e9%22%20font-family%3D%22serif%22%3E%E2%97%AF%3C/text%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%226s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28660%20680%29%22%3E%3Cg%3E%3Ccircle%20r%3D%2228%22%20fill%3D%22%23fff%22%20stroke%3D%22%23b45309%22%20stroke-width%3D%225%22/%3E%3Ccircle%20r%3D%229%22%20fill%3D%22%23e11d48%22/%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%227s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28380%20740%29%22%3E%3Cg%3E%3Ctext%20font-size%3D%2254%22%20fill%3D%22%238b5cf6%22%20font-family%3D%22serif%22%3E%E2%99%9C%3C/text%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22translate%22%20values%3D%220%200%3B0%20-18%3B0%200%22%20dur%3D%229s%22%20repeatCount%3D%22indefinite%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/cover fixed,linear-gradient(160deg,#0f1330,#131a2e)!important}
+body>header{background:linear-gradient(90deg,#1e1b4b,#312e81)!important;color:#fff;border:0!important}
+body>header::after{content:"";position:absolute;left:0;right:0;top:100%;height:4px;background:linear-gradient(90deg,#6366f1,#10b981,#f59e0b,#ef4444,#6366f1) 0/300px;animation:slide 8s linear infinite}
+#heroSection{background:linear-gradient(135deg,#312e81,#0f766e)!important}
+#heroSection h1,#heroSection h2,#heroSection h3{color:#fff!important}
+#gamesGrid>*{border-top:5px solid #6366f1!important;box-shadow:0 8px 20px #1e1b4b1f;transition:transform .2s}
+#gamesGrid>*:nth-child(4n+2){border-top-color:#10b981!important}
+#gamesGrid>*:nth-child(4n+3){border-top-color:#f59e0b!important}
+#gamesGrid>*:nth-child(4n){border-top-color:#ef4444!important}
+#gamesGrid>*:hover{transform:translateY(-6px)}
+body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
+@keyframes slide{to{background-position:300px 0}}
 </style>
 </head>
 <body class="bg-stone-50 text-slate-900 dark:bg-kames-950 dark:text-stone-100 antialiased min-h-screen transition-colors duration-300">
@@ -709,6 +731,32 @@
             el.style.background = `${shade}url("data:image/svg+xml,${encodeURIComponent(svg)}") center/cover`;
         }
 
+        // Enlarge a built-in game to use the whole screen (its pointer maths already follows the on-screen size)
+        let fitWatch;
+        function fitScreen(stage) {
+            const box = document.createElement('div');
+            box.className = 'fit';
+            stage.replaceChildren(box);
+            const fit = () => {
+                const wrap = box.firstElementChild;
+                const board = wrap && wrap.querySelector(':scope > canvas, :scope > .aspect-square');
+                if (!board || board.id === 'gucchaCanvas') return;   // Guccha covers the whole screen by itself
+                const W = stage.clientWidth - 16, H = stage.clientHeight - 80;
+                const wide = W >= H + 340;   // room for the scores beside the board
+                wrap.classList.toggle('wide', wide);
+                const others = [...wrap.children].filter(c => c !== board).reduce((t, c) => t + c.offsetHeight + 12, 0);
+                const size = Math.floor(Math.max(240, wide ? Math.min(H, W - 500) : Math.min(W, H - others)));
+                board.style.width = board.style.height = size + 'px';
+                box.style.setProperty('--s', size + 'px');
+            };
+            if (fitWatch) fitWatch.disconnect();
+            const size = new ResizeObserver(fit), redraw = new MutationObserver(fit);
+            size.observe(stage);
+            redraw.observe(box, { childList: true, subtree: true });   // some games rebuild the board every move
+            fitWatch = { disconnect() { size.disconnect(); redraw.disconnect(); } };
+            return box;
+        }
+
         function fillRules(g) {
             document.getElementById('rulesTitle').textContent = currentLang === 'ne' ? g.titleNe : g.title;
             document.getElementById('rulesIntro').textContent = g.description;
@@ -965,11 +1013,12 @@
             stage.classList.remove('hidden');
             stage.classList.add('flex');
             stage.classList.toggle('own', !!OWN_PAGES[id]);
-            const c = document.getElementById('stageContent');
+            let c = document.getElementById('stageContent');
             c.scrollTop = 0;
             stopGame();
             fillRules(g);
             setScene(OWN_PAGES[id] ? '' : id);
+            if (!OWN_PAGES[id]) c = fitScreen(c);
             document.getElementById('rulesOverlay').classList.add('hidden');
             if (OWN_PAGES[id]) { document.getElementById('stageMode').textContent = ''; initOwnPage(c, id); }
             else if (id === 'carrom') initCarrom(c, mode, playerCount);
@@ -1935,21 +1984,25 @@
             const pColors = ['#e11d48', '#0284c7', '#10b981', '#f59e0b'];
 
             container.innerHTML = `
-                <div class="w-full max-w-xs space-y-3 text-center">
+                <div class="ghud text-center">
                     <div style="grid-template-columns: repeat(${totalPlayers}, minmax(0, 1fr))" class="grid gap-1.5 text-xs font-bold">
                         ${names.map((n, i) => `<div class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800"><span style="color:${pColors[i]}">${n}: <b id="gucchaP${i}">0</b></span></div>`).join('')}
                     </div>
                     <span id="gucchaTurn" class="inline-block px-3 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-bold">${names[0]} Flick</span>
-                    <canvas id="gucchaCanvas" class="w-full aspect-square rounded-3xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 touch-none"></canvas>
+                    <canvas id="gucchaCanvas" ></canvas>
                 </div>
             `;
             const canvas = document.getElementById('gucchaCanvas');
             const ctx = canvas.getContext('2d');
-            const size = 300; canvas.width = size; canvas.height = size;
-            const cx = size / 2, cy = size / 2 - 22, ringR = 72;
-            let striker = { x: cx, y: size - 40, vx: 0, vy: 0, r: 11, homeX: cx, homeY: size - 40 };
+            // the yard takes the shape of the screen: at least 320 wide and 360 tall in game units
+            const ratio = window.innerWidth / window.innerHeight;
+            const W = Math.max(320, Math.round(360 * ratio)), H = Math.max(360, Math.round(320 / ratio));
+            const sharp = Math.min(4, (window.devicePixelRatio || 1) * window.innerHeight / H);
+            canvas.width = W * sharp; canvas.height = H * sharp; ctx.scale(sharp, sharp);
+            const cx = W / 2, cy = H / 2 - 30, ringR = 95;
+            let striker = { x: cx, y: cy + 145, vx: 0, vy: 0, r: 15, homeX: cx, homeY: cy + 145 };
             const MCOL = ['#10b981', '#0ea5e9', '#f59e0b', '#e11d48', '#8b5cf6'];
-            const TR = 10;
+            const TR = 14;
             // 5 = a small cluster, 10 = triangle of 4 rows, 15 = triangle of 5 rows (all fit inside the ring)
             let layout;
             if (gucchaMarbles === 10 || gucchaMarbles === 15) {
@@ -1960,7 +2013,7 @@
                     for (let k = 0; k < n; k++) layout.push([(k - (n - 1) / 2) * gap, (row - (rows - 1) / 2) * gap * 0.866]);
                 }
             } else {
-                layout = [[0, 0], [-22, -14], [22, -14], [-18, 18], [18, 18]];
+                layout = [[0, 0], [-31, -20], [31, -20], [-25, 25], [25, 25]];
             }
             let targets = layout.map((o, i) => ({ x: cx + o[0], y: cy + o[1], vx: 0, vy: 0, r: TR, color: MCOL[i % MCOL.length], out: false }));
             let dragging = false, dragPos = null, animId, turn = 0, scores = Array(totalPlayers).fill(0), shotInProgress = false, scoredThisShot = false;
@@ -1969,7 +2022,8 @@
                 const rect = canvas.getBoundingClientRect();
                 const clientX = e.touches ? e.touches[0].clientX : e.clientX;
                 const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                return { x: (clientX - rect.left) * (size / rect.width), y: (clientY - rect.top) * (size / rect.height) };
+                const k = Math.min(rect.width / W, rect.height / H);
+                return { x: (clientX - rect.left - (rect.width - W * k) / 2) / k, y: (clientY - rect.top - (rect.height - H * k) / 2) / k };
             }
 
             canvas.onpointerdown = (e) => {
@@ -2021,9 +2075,9 @@
                 for (const b of all) {
                     b.x += b.vx; b.y += b.vy; b.vx *= 0.965; b.vy *= 0.965;
                     if (b.x < b.r) { b.x = b.r; b.vx *= -0.75; }
-                    if (b.x > size - b.r) { b.x = size - b.r; b.vx *= -0.75; }
+                    if (b.x > W - b.r) { b.x = W - b.r; b.vx *= -0.75; }
                     if (b.y < b.r) { b.y = b.r; b.vy *= -0.75; }
-                    if (b.y > size - b.r) { b.y = size - b.r; b.vy *= -0.75; }
+                    if (b.y > H - b.r) { b.y = H - b.r; b.vy *= -0.75; }
                     if (Math.hypot(b.vx, b.vy) < 0.09) { b.vx = 0; b.vy = 0; } else anyMoving = true;
                 }
                 for (let i = 0; i < all.length; i++) {
@@ -2068,7 +2122,7 @@
                 }
             }
             function render() {
-                ctx.clearRect(0, 0, size, size);
+                ctx.clearRect(0, 0, W, H);
                 ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
                 ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
                 for (const t of targets) {
