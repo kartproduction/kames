@@ -676,7 +676,7 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
         })();
 
         const GAME_RULES = {
-            "carrom": "HOW TO PLAY\nPull back the striker and release to flick it from your baseline. Play Vs Bot, 2 or 4 players (teams).\n\nRULES\n• Pocket only your own colour; you keep shooting while you do.\n• The Queen is worth 3. Pocket one of your coins first, then cover her in the same or next shot, or she returns to the centre.\n• Fouls (striker pocketed, opponent coin pocketed, striking a coin behind your baseline) end your turn and cost a coin.\n• Pocketing your last coin before the Queen is covered is a foul.\n• Higher points wins: 1 per coin, 3 for the Queen.",
+            "carrom": "HOW TO PLAY\nPull back the striker and release to flick it from your baseline. Play Vs Bot, 2 or 4 players (teams).\n\nRULES\n• Pocket only your own colour; you keep shooting while you do.\n• Pocket one of your coins first, then cover her in the same or next shot, or she returns to the centre.\n• Fouls (striker pocketed, opponent coin pocketed, striking or pocketing a coin behind your line or on a diagonal line) end your turn and cost a coin.\n• Pocketing your last coin before the Queen is covered is a foul.\n• A toss decides who goes first; the start passes on each new board.\n• A board ends when one side has pocketed all its coins and the Queen is covered. Only the board winner scores: 1 point for each opponent coin left, +3 if they covered the Queen (12 at most).\n• First to 25 points wins the match.",
             "baghchal": "HOW TO PLAY\nTap to place goats, then tap a piece and a point to move along the lines. Play Vs Bot or 2 players.\n\nRULES\n• One side has 4 tigers, the other 20 goats.\n• All goats are placed before any goat moves.\n• A tiger captures by jumping over a goat to an empty point in a straight line.\n• Tigers win with 5 captures. Goats win by trapping every tiger.",
             "guccha": "HOW TO PLAY\nChoose 5, 10 or 15 marbles. Pull back the white striker and release.\n\nRULES\n• Knock the coloured marbles out of the ring.\n• Knocking one out gives you a bonus shot.\n• Otherwise the turn passes to the next player.",
             "chungi": "HOW TO PLAY\nTap Left Foot or Right Foot (keys A / D or arrows) as the chungi comes down. Choose players and mode in the setup menu.\n\nRULES\n• Keep the chungi in the air using your feet.\n• Alternating feet builds a combo for bonus points.\n• Kicking in the gold height band scores extra.\n• Rounds mode: 3 rounds, 1–4 players, optional computer. Endless mode: beat your best.",
@@ -1046,7 +1046,10 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
         // =========================================================
         // 4. CARROM BOARD (rules as in README: own colour only, Queen cover, fouls & dues)
         // =========================================================
-        function initCarrom(container, mode, playerCount = 2) {
+        function initCarrom(container, mode, playerCount = 2, match = null) {
+            // a match is several boards: first side to 25 points wins. The first turn is decided by a toss.
+            const TARGET = 25;
+            if (!match) match = { white: 0, black: 0, board: 1, start: Math.floor(Math.random() * (mode === 'solo' ? 2 : playerCount)) };
             const totalPlayers = mode === 'solo' ? 2 : playerCount;
             const names = mode === 'solo'
                 ? ['You (White)', 'Bot (Black)']
@@ -1079,7 +1082,7 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
             const striker = { x: cx, y: SIZE - BASE, vx: 0, vy: 0, r: 10.5, m: 1.5, out: false };
 
             // ---- game state ----
-            let turn = 0, shotActive = false, over = false, animId = 0, lastT = 0, acc = 0;
+            let turn = match.start, shotActive = false, over = false, animId = 0, lastT = 0, acc = 0;
             let dragging = false, dragPos = null, sliding = false;
             const scores = Array(totalPlayers).fill(0);
             const kept = { white: [], black: [] };   // coins a side has pocketed and kept
@@ -1092,11 +1095,11 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
                 <div class="w-full max-w-sm space-y-3 text-center">
                     <div class="flex items-center justify-between px-1 text-xs font-bold flex-wrap gap-1.5">
                         <span id="crTurn" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">${names[0]}</span>
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${totalPlayers === 4 ? 'Teams: P1+P3 (White) vs P2+P4 (Black)' : 'White vs Black'}</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Board ${match.board} · Match to ${TARGET} · White ${match.white} – ${match.black} Black</span>
                         <span id="crQueenStatus" class="text-[11px] text-rose-500 font-semibold">Queen: on board</span>
                     </div>
                     <div style="${gridStyle}" class="grid gap-1.5 text-[11px] font-bold">
-                        ${names.map((n, i) => `<div class="p-1.5 rounded-xl bg-white dark:bg-kames-900 border border-stone-200 dark:border-slate-800">${n}: <b id="crScore${i}">0</b></div>`).join('')}
+                        ${names.map((n, i) => `<div class="p-1.5 rounded-xl bg-white dark:bg-kames-900 border border-stone-200 dark:border-slate-800">${n} coins: <b id="crScore${i}">0</b></div>`).join('')}
                     </div>
                     <canvas id="carromCanvas" class="w-full aspect-square rounded-3xl shadow-xl border-4 border-amber-900 touch-none cursor-crosshair bg-amber-100"></canvas>
                     <p id="crMsg" class="min-h-[2.5rem] text-xs font-semibold text-slate-600 dark:text-slate-300"></p>
@@ -1176,6 +1179,12 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
                 return seat === 'bottom' ? c.y > SIZE - BASE + 6 : seat === 'top' ? c.y < BASE - 6
                      : seat === 'right' ? c.x > SIZE - BASE + 6 : c.x < BASE - 6;
             }
+            // a coin touching one of the four diagonal lines by the pockets (drawn from 54 to the arrow tip)
+            function onDiagonal(c) {
+                const dx = Math.abs(c.x - cx), dy = Math.abs(c.y - cy);
+                const t = Math.max(54, Math.min(cx - MARGIN - 20, (dx + dy) / 2));
+                return Math.hypot(dx - t, dy - t) <= c.r;
+            }
             const strikerBlocked = () => coins.some(c => !c.out && Math.hypot(c.x - striker.x, c.y - striker.y) < c.r + striker.r - 0.5);
             // nearest baseline spot (to `pref`) where the striker does not touch a coin; null if none
             function findClear(pref) {
@@ -1246,7 +1255,7 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
 
             function fire(ux, uy, speed) {
                 striker.vx = ux * speed; striker.vy = uy * speed;
-                shot = { pocketed: [], striker: false, behind: false };
+                shot = { pocketed: [], striker: false, behind: false, back: coins.filter(c => !c.out && behindBaseline(c)), diag: coins.filter(c => !c.out && onDiagonal(c)), diagHit: false };
                 shotActive = true; acc = 0;
                 setMsg('');
                 updateHud();
@@ -1266,7 +1275,7 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
             }
             function botPlan() {
                 const colour = pTypes[turn];
-                const targets = coins.filter(c => !c.out && c.type === colour);
+                const targets = coins.filter(c => !c.out && c.type === colour && !behindBaseline(c) && !onDiagonal(c));
                 if (queenState === 'board' && kept[colour].length > 0) targets.push(queen);
                 let best = null;
                 for (const t of targets) for (const pk of pockets) {
@@ -1325,14 +1334,30 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
                 if (isBotTurn()) later(botTurn, 500);
             }
             // the board ends when one side clears its coins (Queen covered); the higher score wins
-            function teamScore(col) { return scores.reduce((t, v, i) => t + (pTypes[i] === col ? v : 0), 0); }
-            function finishGame() {
+            function finishGame(winner) {
                 over = true;
-                const ws = teamScore('white'), bs = teamScore('black');
-                const draw = ws === bs, colour = ws > bs ? 'white' : 'black';
+                // only the board winner scores: 1 per opponent coin left, +3 if they covered the Queen, at most 12
+                const left = coins.filter(c => !c.out && c.type !== winner && c !== queen).length;
+                const pts = Math.min(12, left + (queenState === 'covered' && queenColour === winner ? 3 : 0));
+                const ws = winner === 'white' ? pts : 0, bs = winner === 'black' ? pts : 0;
+                const mw = match.white + ws, mb = match.black + bs;
+                const draw = false, colour = mw > mb ? 'white' : 'black';
                 const label = c => totalPlayers === 4 ? `${c === 'white' ? 'White' : 'Black'} team` : names[c === 'white' ? 0 : 1];
-                const detail = `${label('white')} ${ws} – ${bs} ${label('black')}`;
+                const detail = `${label('white')} ${mw} – ${mb} ${label('black')}`;
                 AudioFX.win();
+                if (Math.max(mw, mb) < TARGET || mw === mb) {
+                    setMsg(`Board ${match.board} over: ${winner === 'white' ? 'White' : 'Black'} wins it, +${pts}. Match: White ${mw} – ${mb} Black.`);
+                    updateHud(); $('crTurn').textContent = 'Board over';
+                    const next = document.createElement('button');
+                    next.type = 'button'; next.id = 'crNext'; next.textContent = 'Next board';
+                    next.className = 'px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-bold';
+                    next.onclick = () => {
+                        cancelAnimationFrame(animId);
+                        initCarrom(container, mode, playerCount, { white: mw, black: mb, board: match.board + 1, start: (match.start + 1) % totalPlayers });
+                    };
+                    $('crMsg').after(next);
+                    return;
+                }
                 if (draw) {
                     setMsg(`🤝 It's a draw! ${detail}`); showToast("🤝 It's a draw!");
                     recordBotOutcome('carrom', 'drew', mode);
@@ -1363,6 +1388,8 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
                 let foul = '';
                 if (shot.striker) foul = 'Foul: striker pocketed.';
                 else if (shot.behind) foul = 'Foul: you struck a coin lying behind your baseline.';
+                else if (pk.some(c => shot.back.includes(c))) foul = 'Foul: you pocketed a coin that was behind your line.';
+                else if (shot.diagHit || pk.some(c => shot.diag.includes(c))) foul = 'Foul: you played a coin lying on a diagonal line.';
                 else if (theirs.length) foul = "Foul: you pocketed an opponent's coin.";
                 else if (mine.length && due[colour] === 0) {
                     const left = coins.filter(c => !c.out && c.type === colour).length;
@@ -1389,15 +1416,15 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
                 }
                 let keep = counted.length > 0;
                 if (coverAttempt) {
-                    if (counted.length > 0) { queenState = 'covered'; scores[turn] += 3; msgs.push('Queen covered! +3'); AudioFX.capture(); }
+                    if (counted.length > 0) { queenState = 'covered'; msgs.push('Queen covered!'); AudioFX.capture(); }
                     else { placeAtCentre(queen); queenState = 'board'; queenColour = null; keep = false; msgs.push('Queen not covered: it goes back to the centre.'); AudioFX.miss(); }
                 } else if (queenIn) {
                     if (counted.length === 0 && kept[colour].length === 0) {
                         placeAtCentre(queen); keep = false;
                         msgs.push('The Queen can only be pocketed after one of your own coins. It goes back to the centre.');
                     } else if (counted.length > 0) {
-                        queenState = 'covered'; queenColour = colour; scores[turn] += 3; keep = true;
-                        msgs.push('Queen pocketed and covered in the same shot! +3'); AudioFX.capture();
+                        queenState = 'covered'; queenColour = colour; keep = true;
+                        msgs.push('Queen pocketed and covered in the same shot!'); AudioFX.capture();
                     } else {
                         queenState = 'pending'; queenColour = colour; keep = true;
                         msgs.push('Queen pocketed! Cover it now by pocketing one of your coins.'); AudioFX.capture();
@@ -1411,7 +1438,7 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
 
                 // --- board ends: a side cleared its coins after the Queen was covered; higher score wins ---
                 const left = coins.filter(c => !c.out && c.type === colour).length;
-                if (left === 0 && queenState === 'covered') { updateHud(); finishGame(); return; }
+                if (left === 0 && queenState === 'covered') { updateHud(); finishGame(colour); return; }
                 endTurn(keep);
             }
 
@@ -1444,6 +1471,7 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
                         const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r;
                         if (d > 0 && d < min) {
                             if ((a === striker && behindBaseline(b)) || (b === striker && behindBaseline(a))) shot.behind = true;
+                            if ((a === striker && shot.diag.includes(b)) || (b === striker && shot.diag.includes(a))) shot.diagHit = true;
                             const nx = dx / d, ny = dy / d, ov = min - d, ia = 1 / a.m, ib = 1 / b.m;
                             a.x -= nx * ov * ia / (ia + ib); a.y -= ny * ov * ia / (ia + ib);
                             b.x += nx * ov * ib / (ia + ib); b.y += ny * ov * ib / (ia + ib);
@@ -1538,6 +1566,8 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
                 drawBoard(); drawPieces();
             }
             placeStriker(); updateHud();
+            setMsg(match.board === 1 ? `Toss: ${names[turn]} goes first.` : `Board ${match.board}: ${names[turn]} goes first.`);
+            if (isBotTurn()) later(botTurn, 1200);
             animId = requestAnimationFrame(frame);
             gameCleanupFn = () => cancelAnimationFrame(animId);
         }

@@ -27,12 +27,13 @@ Rules for all nine games are below.
 - **Your colour only.** White and black coins; the red Queen is shared. 4 players play as teams (P1 + P3 white, P2 + P4 black), seated bottom, right, top and left.
 - **Keep shooting** while you pocket one of your own coins. Otherwise the turn passes.
 - **2 players on one phone:** the board turns itself around when it is Black's turn, so each player always shoots from the bottom. There is an "Auto-rotate board" switch under the board to turn this off (for example if you sit facing each other). 4-player games keep the board still.
-- **Points:** 1 per coin, 3 for the Queen once covered.
+- **Points:** only the board winner scores: 1 point for each of the opponent's coins left on the board, plus 3 if the winner covered the Queen, up to 12 per board.
 - **Queen:** if you pocket it before any coin of your own, it simply returns to the centre. It can only be pocketed after you have already pocketed one of your own coins, and you must **cover** it by pocketing another of your coins on the next shot (or in the same shot). If you fail, the Queen goes back to the centre and your turn ends.
-- **Fouls** (striker pocketed, an opponent's coin pocketed, or the striker hitting a coin lying behind your own baseline): your turn ends, coins pocketed in that shot return to the centre, and one earlier coin of yours also returns. If you have none yet, you owe one (a "due") and the next coin you pocket goes back instead, as if it had not been pocketed.
+- **Fouls** (striker pocketed, an opponent's coin pocketed, the striker hitting a coin lying behind your own baseline, or pocketing any coin that was behind your line when you shot, or striking or pocketing a coin lying on one of the four diagonal lines): your turn ends, coins pocketed in that shot return to the centre, and one earlier coin of yours also returns. If you have none yet, you owe one (a "due") and the next coin you pocket goes back instead, as if it had not been pocketed.
 - **Last coin:** pocketing your last coin before the Queen is covered is a foul.
 - **Board ends** when a side clears all its coins after the Queen has been covered.
-- **Win:** the side with the **higher score** wins (even if the other side still has coins on the board). Equal scores are a draw. In 4-player games the team scores are added together.
+- **Toss:** chance decides who starts the first board, then the start passes on each new board.
+- **Match:** the first side to 25 points wins.
 
 ---
 
@@ -78,7 +79,7 @@ Rules for all nine games are below.
 - **Distance:** 20 m (traditional), 27 m (women, BIGSA) or 35 m (men, BIGSA).
 - **Throw:** drag on the field, or set power and angle with the sliders. Watch the wind.
 - **Turns:** every player on a team throws once, then the other team throws.
-- **Points:** bullseye 3, direct hit 2, close landing 1, miss 0.
+- **Points:** only the board winner scores: 1 point for each of the opponent's coins left on the board, plus 3 if the winner covered the Queen, up to 12 per board.
 - **Win:** first team to 15, 25 or 33 points.
 - **Modes:** solo vs AI, or 2-team pass and play from 1 v 1 to 4 v 4.
 
