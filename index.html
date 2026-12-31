@@ -676,7 +676,7 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
         })();
 
         const GAME_RULES = {
-            "carrom": "HOW TO PLAY\nPull back the striker and release to flick it from your baseline. Play Vs Bot, 2 or 4 players (teams).\n\nRULES\n• Pocket only your own colour; you keep shooting while you do.\n• Pocket one of your coins first, then cover her in the same or next shot, or she returns to the centre.\n• Fouls (striker pocketed, opponent coin pocketed, striking or pocketing a coin behind your line or on a diagonal line) end your turn and cost a coin.\n• Pocketing your last coin before the Queen is covered is a foul.\n• A toss decides who goes first; the start passes on each new board.\n• A board ends when one side has pocketed all its coins and the Queen is covered. Only the board winner scores: 1 point for each opponent coin left, +3 if they covered the Queen (12 at most).\n• First to 25 points wins the match.",
+            "carrom": "HOW TO PLAY\nPull back the striker and release to flick it from your baseline. Play Vs Bot, 2 or 4 players (teams).\n\nRULES\n• Pocket only your own colour; you keep shooting while you do.\n• Pocket one of your coins first, then cover her in the same or next shot, or she returns to the centre.\n• Fouls (striker pocketed, opponent coin pocketed, striking or pocketing a coin behind your line or on a diagonal line on your side) end your turn and cost a coin.\n• Pocketing your last coin before the Queen is covered is a foul.\n• A toss decides who goes first; the start passes on each new board.\n• A board ends when one side has pocketed all its coins and the Queen is covered. Only the board winner scores: 1 point for each opponent coin left, +3 if they covered the Queen (12 at most).\n• First to 25 points wins the match.",
             "baghchal": "HOW TO PLAY\nTap to place goats, then tap a piece and a point to move along the lines. Play Vs Bot or 2 players.\n\nRULES\n• One side has 4 tigers, the other 20 goats.\n• All goats are placed before any goat moves.\n• A tiger captures by jumping over a goat to an empty point in a straight line.\n• Tigers win with 5 captures. Goats win by trapping every tiger.",
             "guccha": "HOW TO PLAY\nChoose 5, 10 or 15 marbles. Pull back the white striker and release.\n\nRULES\n• Knock the coloured marbles out of the ring.\n• Knocking one out gives you a bonus shot.\n• Otherwise the turn passes to the next player.",
             "chungi": "HOW TO PLAY\nTap Left Foot or Right Foot (keys A / D or arrows) as the chungi comes down. Choose players and mode in the setup menu.\n\nRULES\n• Keep the chungi in the air using your feet.\n• Alternating feet builds a combo for bonus points.\n• Kicking in the gold height band scores extra.\n• Rounds mode: 3 rounds, 1–4 players, optional computer. Endless mode: beat your best.",
@@ -1179,8 +1179,10 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
                 return seat === 'bottom' ? c.y > SIZE - BASE + 6 : seat === 'top' ? c.y < BASE - 6
                      : seat === 'right' ? c.x > SIZE - BASE + 6 : c.x < BASE - 6;
             }
-            // a coin touching one of the four diagonal lines by the pockets (drawn from 54 to the arrow tip)
+            // a coin touching one of the two diagonal lines on the shooter's own side (the other two are allowed)
             function onDiagonal(c) {
+                const seat = seats[turn];
+                if (!(seat === 'bottom' ? c.y > cy : seat === 'top' ? c.y < cy : seat === 'right' ? c.x > cx : c.x < cx)) return false;
                 const dx = Math.abs(c.x - cx), dy = Math.abs(c.y - cy);
                 const t = Math.max(54, Math.min(cx - MARGIN - 20, (dx + dy) / 2));
                 return Math.hypot(dx - t, dy - t) <= c.r;
@@ -1389,7 +1391,7 @@ body>footer{background:#1e1b4b;color:#e0e7ff!important;max-width:none!important}
                 if (shot.striker) foul = 'Foul: striker pocketed.';
                 else if (shot.behind) foul = 'Foul: you struck a coin lying behind your baseline.';
                 else if (pk.some(c => shot.back.includes(c))) foul = 'Foul: you pocketed a coin that was behind your line.';
-                else if (shot.diagHit || pk.some(c => shot.diag.includes(c))) foul = 'Foul: you played a coin lying on a diagonal line.';
+                else if (shot.diagHit || pk.some(c => shot.diag.includes(c))) foul = 'Foul: you played a coin lying on a diagonal line on your side.';
                 else if (theirs.length) foul = "Foul: you pocketed an opponent's coin.";
                 else if (mine.length && due[colour] === 0) {
                     const left = coins.filter(c => !c.out && c.type === colour).length;
